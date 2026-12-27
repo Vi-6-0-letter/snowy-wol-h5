@@ -19,7 +19,7 @@
   <style>
     /* ============================================================
        雪鸮观察档案 · SNOWY OWL FIELD NOTES
-       单文件互动科普 H5 / 原生 HTML + CSS + JS / 无外部图片与库
+       单文件互动科普 H5 / 原生 HTML + CSS + JS / 外部照片来自 Wikimedia Commons
        目录：
        1. 变量与基础
        2. 通用组件：标题、按钮、玻璃卡片、反馈
@@ -989,6 +989,13 @@
     }
     .hab-scene.is-active { opacity: 1; transform: scale(1); }
     .hab-scene svg { width: 100%; height: 100%; }
+    /* 真实摄影图：替换原有栖息地矢量插画，保留场景切换与叠加交互 */
+    .hab-scene { overflow: hidden; }
+    .hab-scene img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; filter: saturate(.82) contrast(1.04); }
+    .hab-scene[data-scene="tundra"] img { object-position: center 48%; }
+    .hab-scene[data-scene="coast"] img { object-position: center 54%; }
+    .hab-scene[data-scene="ice"] img { object-position: center 50%; }
+
     .habitat__shade {
       position: absolute;
       inset: 0;
@@ -1009,6 +1016,21 @@
     .hab-facts { display: grid; gap: 7px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(169, 221, 242, .12); }
     .hab-facts li { position: relative; padding-left: 15px; font-size: 11px; letter-spacing: .05em; color: rgba(221, 244, 255, .64); }
     .hab-facts li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); opacity: .85; }
+
+
+    /* ---------- 栖息地章节补充：雪鸮真实摄影图集 ---------- */
+    .owl-gallery { margin-top: clamp(34px, 5vw, 58px); }
+    .owl-gallery__head { display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:18px; }
+    .owl-gallery__title { font-family:var(--font-serif); font-size:clamp(1.45rem, 3vw, 2rem); font-weight:400; color:var(--frost); }
+    .owl-gallery__note { max-width:360px; font-size:10px; line-height:1.8; color:var(--text-mute); text-align:right; }
+    .owl-gallery__grid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; }
+    .owl-photo { min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:rgba(10,31,50,.6); }
+    .owl-photo img { display:block; width:100%; aspect-ratio: 4 / 3; object-fit:cover; transition:transform .7s var(--ease-out), filter .5s ease; filter:saturate(.86) contrast(1.03); }
+    .owl-photo:hover img { transform:scale(1.045); filter:saturate(1) contrast(1.05); }
+    .owl-photo figcaption { padding:11px 12px 13px; font-size:11px; line-height:1.6; color:rgba(221,244,255,.76); }
+    .owl-photo figcaption small { display:block; margin-top:3px; font-family:var(--font-mono); font-size:8px; letter-spacing:.06em; color:var(--text-mute); }
+    @media (max-width: 760px) { .owl-gallery__grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .owl-gallery__head { display:block; } .owl-gallery__note { margin-top:7px; text-align:left; } }
+    @media (max-width: 380px) { .owl-gallery__grid { gap:8px; } .owl-photo figcaption { padding:9px; font-size:10px; } }
 
     /* ---------- 6. 03 习性 · 捕猎分步 ---------- */
     .habits { background: linear-gradient(180deg, rgba(6, 19, 31, .72) 0%, rgba(7, 24, 40, .84) 48%, rgba(6, 19, 31, .78) 100%); }
@@ -1928,100 +1950,15 @@
           <div class="habitat__scenes">
             <!-- 苔原高地 -->
             <div class="hab-scene is-active" data-scene="tundra">
-              <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="tunSky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#081A2B"/><stop offset=".55" stop-color="#153C55"/><stop offset="1" stop-color="#2C6074"/>
-                  </linearGradient>
-                  <radialGradient id="tunSun" cx=".5" cy=".5" r=".5">
-                    <stop offset="0" stop-color="#FFE2A2" stop-opacity=".8"/><stop offset=".4" stop-color="#F2B34C" stop-opacity=".24"/><stop offset="1" stop-color="#F2B34C" stop-opacity="0"/>
-                  </radialGradient>
-                  <linearGradient id="tunFar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#2A536C"/><stop offset="1" stop-color="#12344D"/>
-                  </linearGradient>
-                  <linearGradient id="tunSnow" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#EAF7FD"/><stop offset=".55" stop-color="#B7D9EA"/><stop offset="1" stop-color="#709CB7"/>
-                  </linearGradient>
-                </defs>
-                <rect width="1000" height="560" fill="url(#tunSky)"/>
-                <circle cx="758" cy="146" r="150" fill="url(#tunSun)"/>
-                <circle cx="758" cy="146" r="38" fill="#FFE3A6" opacity=".82"/>
-                <path d="M0 312 112 270 198 292 286 236 356 270 448 214 520 262 610 230 690 282 780 244 870 286 950 250 1000 268V560H0Z" fill="url(#tunFar)" opacity=".86"/>
-                <path d="M448 214 520 262 470 252ZM870 286 780 244 820 300Z" fill="#DDF4FF" fill-opacity=".1"/>
-                <path d="M0 388 C118 344 206 360 292 378 C388 398 470 348 566 350 C664 352 734 388 826 370 C900 356 956 352 1000 362V560H0Z" fill="url(#tunSnow)"/>
-                <path d="M0 452 C130 420 238 436 340 450 C450 466 542 426 654 430 C762 434 866 462 1000 438V560H0Z" fill="#EAF7FD" opacity=".55"/>
-                <path d="M120 386 C176 378 220 382 260 392M604 356 C666 352 712 360 752 372M830 372 C878 364 924 366 962 374" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="2"/>
-                <g fill="#0B2236" opacity=".65">
-                  <path d="M182 392 194 368 206 392Z"/><path d="M206 396 216 378 226 396Z"/><path d="M706 398 718 374 730 398Z"/><path d="M736 400 744 384 752 400Z"/>
-                </g>
-                <g fill="#1A3C50" opacity=".7">
-                  <path d="M316 412 324 398 332 412Z"/><path d="M348 414 354 402 360 414Z"/><path d="M852 414 862 396 872 414Z"/>
-                </g>
-                <path d="M260 456 C330 442 390 446 440 458M560 470 C630 456 700 460 760 472" stroke="#7DA8C0" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
-              </svg>
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Snowy_owl_%2851101442402%29.jpg?width=1600" alt="雪鸮停在北极苔原上的真实摄影照片，Peter Pearsall / USFWS" loading="lazy" decoding="async">
             </div>
             <!-- 海岸岩地 -->
             <div class="hab-scene" data-scene="coast">
-              <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="coaSky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#071A2B"/><stop offset=".52" stop-color="#133B52"/><stop offset="1" stop-color="#24556B"/>
-                  </linearGradient>
-                  <linearGradient id="coaSea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#123A50"/><stop offset="1" stop-color="#06131F"/>
-                  </linearGradient>
-                  <linearGradient id="coaCliff" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#244B62"/><stop offset=".55" stop-color="#0F2B40"/><stop offset="1" stop-color="#06131F"/>
-                  </linearGradient>
-                  <linearGradient id="coaSnow" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#F2FAFF"/><stop offset="1" stop-color="#A9DDF2" stop-opacity=".2"/>
-                  </linearGradient>
-                </defs>
-                <rect width="1000" height="560" fill="url(#coaSky)"/>
-                <path d="M0 150 C160 86 320 180 470 120 C610 64 760 150 1000 84V0H0Z" fill="#6FE3C1" fill-opacity=".07"/>
-                <circle cx="196" cy="128" r="34" fill="#DDF4FF" opacity=".7"/>
-                <rect y="322" width="1000" height="238" fill="url(#coaSea)"/>
-                <path d="M0 322 C150 314 260 330 400 322 C540 314 680 332 840 320 C920 314 970 320 1000 318V560H0Z" fill="#0B2236"/>
-                <path d="M560 560 C574 480 590 410 632 360 C668 318 728 296 790 282 C856 266 920 268 1000 250V560Z" fill="url(#coaCliff)"/>
-                <path d="M632 360 C690 334 748 318 820 302 C878 290 940 286 1000 268V312 C920 322 848 332 790 350 C734 366 682 388 640 412Z" fill="url(#coaSnow)" opacity=".8"/>
-                <path d="M700 302 C742 286 790 278 838 272 C896 264 946 256 1000 240V264 C942 276 886 284 836 292 C788 300 744 312 706 326Z" fill="#0B2236"/>
-                <path d="M760 388 C792 368 832 358 872 352M820 438 C850 414 890 402 930 396" stroke="#DDF4FF" stroke-opacity=".24" stroke-width="2" stroke-linecap="round"/>
-                <g fill="#F2FAFF" opacity=".7">
-                  <circle cx="710" cy="286" r="3"/><circle cx="746" cy="276" r="2.4"/><circle cx="782" cy="272" r="3"/><circle cx="838" cy="268" r="2.5"/><circle cx="890" cy="266" r="2.6"/>
-                </g>
-                <path d="M0 420 C120 404 220 416 300 430 C380 444 460 432 530 442" stroke="#A9DDF2" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>
-                <path d="M60 486 C150 474 240 482 320 494M360 506 C430 496 500 500 560 510" stroke="#A9DDF2" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/>
-              </svg>
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Arctic_coastal_plains.jpg?width=1600" alt="阿拉斯加北极海岸苔原景观实拍，Doug Canfield / USFWS" loading="lazy" decoding="async">
             </div>
             <!-- 海冰边缘 -->
             <div class="hab-scene" data-scene="ice">
-              <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="iceSky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#06131F"/><stop offset=".55" stop-color="#0F3048"/><stop offset="1" stop-color="#285B70"/>
-                  </linearGradient>
-                  <linearGradient id="iceWater" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#0B2A3D"/><stop offset="1" stop-color="#04101A"/>
-                  </linearGradient>
-                  <linearGradient id="iceFloe" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#D7EEF9"/><stop offset="1" stop-color="#8FB8D0"/>
-                  </linearGradient>
-                  <radialGradient id="iceGlow" cx=".5" cy=".5" r=".5">
-                    <stop offset="0" stop-color="#A9DDF2" stop-opacity=".35"/><stop offset="1" stop-color="#A9DDF2" stop-opacity="0"/>
-                  </radialGradient>
-                </defs>
-                <rect width="1000" height="560" fill="url(#iceSky)"/>
-                <circle cx="780" cy="124" r="130" fill="url(#iceGlow)"/>
-                <circle cx="780" cy="124" r="36" fill="#EAF8FE" opacity=".85"/>
-                <path d="M0 292 C160 276 310 298 460 288 C610 278 780 296 1000 278V560H0Z" fill="url(#iceWater)"/>
-                <path d="M0 302 C160 290 320 306 470 298 C630 290 800 304 1000 292" stroke="#A9DDF2" stroke-opacity=".3" stroke-width="2"/>
-                <path d="M0 378 120 350 220 366 320 338 420 360 540 332 660 362 780 342 900 368 1000 350V420L900 436 780 414 660 438 540 410 420 438 320 414 220 444 120 422 0 448Z" fill="url(#iceFloe)" opacity=".92"/>
-                <path d="M0 448 120 422 220 444 320 414 420 438 540 410 660 438 780 414 900 436 1000 420V560H0Z" fill="#B7D9EA" opacity=".5"/>
-                <path d="M120 350 160 420 120 422ZM540 332 600 410 540 410ZM900 368 960 436 900 436Z" fill="#F2FAFF" opacity=".6"/>
-                <path d="M60 492 180 470 300 488 420 462 560 490 690 466 820 492 1000 468V560H0Z" fill="#D7EEF9" opacity=".72"/>
-                <path d="M200 500 330 486 470 498 600 484 740 502" stroke="#7FA8C0" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
-                <path d="M420 438 448 492 420 510ZM780 414 812 476 780 492Z" fill="#6F9AB4" opacity=".45"/>
-              </svg>
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Coastal_bluff_of_Utgiagvik_and_Chukchi_sea_ice_%2851358060824%29.jpg?width=1600" alt="阿拉斯加乌特恰维克海岸与楚科奇海浮冰实拍，Lisa Hupp / USFWS" loading="lazy" decoding="async">
             </div>
             <div class="habitat__shade"></div>
           </div>
@@ -2035,6 +1972,31 @@
               <li>繁殖季与旅鼠数量紧密相关</li>
               <li>雌鸟孵卵，雄鸟负责送食</li>
             </ul>
+          </div>
+        </div>
+
+        <div class="owl-gallery reveal" aria-label="雪鸮真实摄影图集">
+          <div class="owl-gallery__head">
+            <h3 class="owl-gallery__title">雪鸮的真实瞬间</h3>
+            <p class="owl-gallery__note">从静立、凝视到飞翔，看看它们在真实自然环境中的模样。照片来源与摄影者信息见图片说明。</p>
+          </div>
+          <div class="owl-gallery__grid">
+            <figure class="owl-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bubo_scandiacus_Boundary_Bay_2.jpg?width=1000" alt="雪鸮停栖在海岸漂木上" loading="lazy" decoding="async">
+              <figcaption>静立观察<small>PHOTO: INGRID TAYLAR · CC BY 2.0</small></figcaption>
+            </figure>
+            <figure class="owl-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Snowy_owl_flight_%2851358295190%29.jpg?width=1000" alt="雄性雪鸮低空飞越北极苔原" loading="lazy" decoding="async">
+              <figcaption>低空飞翔<small>PHOTO: LISA HUPP / USFWS · PUBLIC DOMAIN</small></figcaption>
+            </figure>
+            <figure class="owl-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Snowy_owl_on_the_Arctic_tundra_%2851358286575%29.jpg?width=1000" alt="雪鸮坐在北极苔原上，直视镜头" loading="lazy" decoding="async">
+              <figcaption>苔原上的凝视<small>PHOTO: LISA HUPP / USFWS · PUBLIC DOMAIN</small></figcaption>
+            </figure>
+            <figure class="owl-photo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Snowy-Owl.1.jpg?width=1000" alt="雪鸮飞越开阔的苔原地带" loading="lazy" decoding="async">
+              <figcaption>雪原上空<small>PHOTO: BERT DE TILLY · CC BY-SA 3.0</small></figcaption>
+            </figure>
           </div>
         </div>
       </div>
