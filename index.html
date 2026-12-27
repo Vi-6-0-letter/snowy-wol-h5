@@ -1,0 +1,3108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06131F">
+  <meta name="description" content="雪鸮观察档案：从外貌、栖居、习性，到种群锐减与北极环境隐患。一份关于雪鸮的互动科普长页。">
+  <title>雪鸮观察档案 — 北极雪原上的白色幽灵</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%2306131F'/%3E%3Ccircle cx='14' cy='18' r='4' fill='%23F2B34C'/%3E%3Ccircle cx='26' cy='18' r='4' fill='%23F2B34C'/%3E%3Cpath d='M20 21 17 27h6Z' fill='%23DDF6FF'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <noscript>
+    <style>
+      .js .reveal,.js .hero-reveal,.js .hero__char{opacity:1!important;transform:none!important}
+      .hunt__owl{transform:none!important}
+      .chart .pop-line{stroke-dashoffset:0!important}
+      .chart .pop-point{opacity:1!important}
+    </style>
+  </noscript>
+  <style>
+    /* ============================================================
+       雪鸮观察档案 · SNOWY OWL FIELD NOTES
+       单文件互动科普 H5 / 原生 HTML + CSS + JS / 无外部图片与库
+       目录：
+       1. 变量与基础
+       2. 通用组件：标题、按钮、玻璃卡片、反馈
+       3. 顶部导航与首屏
+       4. 01 外貌（浅色档案页 + 可点击解剖图）
+       5. 02 栖居（栖息地切换）
+       6. 03 习性（捕猎分步互动）
+       7. 04 现状（数据与折线图）
+       8. 05 连锁（北极压力链）
+       9. 06 守护（行动清单）
+       10. 页脚、入场、降级与响应式
+       ============================================================ */
+
+    /* ---------- 1. 变量与基础 ---------- */
+    :root {
+      --ink: #06131F;
+      --night: #071A2B;
+      --deep: #0B2236;
+      --ridge: #12344D;
+      --snow: #F2FAFF;
+      --frost: #DDF4FF;
+      --ice: #A9DDF2;
+      --ice-deep: #6FB6D4;
+      --amber: #F2B34C;
+      --amber-soft: #FFD98A;
+      --aurora: #6FE3C1;
+      --violet: #9B8CFF;
+
+      --paper: #F1F8FB;
+      --paper-deep: #DDEBF2;
+      --ink-text: #0A2236;
+      --ink-soft: #476679;
+      --ink-mute: #6E8A9B;
+      --ink-line: rgba(10, 34, 54, .14);
+
+      --text-soft: rgba(221, 244, 255, .74);
+      --text-mute: rgba(221, 244, 255, .48);
+      --line: rgba(169, 221, 242, .18);
+      --line-strong: rgba(169, 221, 242, .34);
+
+      --ease: cubic-bezier(.22, .68, .2, 1);
+      --ease-out: cubic-bezier(.16, 1, .3, 1);
+      --radius: clamp(28px, 4vw, 44px);
+      --overlap: clamp(24px, 4vw, 44px);
+      --container: 1240px;
+      --gutter: clamp(20px, 5vw, 64px);
+
+      --font-serif: "Noto Serif CJK SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-display: "Optima", "Avenir Next", "Candara", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", "Cascadia Mono", "Roboto Mono", "Noto Sans Mono", ui-monospace, monospace;
+
+      --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+      -webkit-text-size-adjust: 100%;
+      background: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-x: clip;
+      background:
+        var(--noise),
+        radial-gradient(1000px 700px at 78% -8%, rgba(18, 52, 77, .62), transparent 62%),
+        radial-gradient(900px 700px at 4% 28%, rgba(11, 34, 54, .7), transparent 64%),
+        linear-gradient(180deg, #06131F 0%, #071A2B 45%, #06131F 100%);
+      background-size: 180px 180px, auto, auto, auto;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+      color: var(--frost);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection { background: rgba(242, 179, 76, .3); color: #fff; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #04101A; }
+    ::-webkit-scrollbar-thumb { border-radius: 99px; background: linear-gradient(180deg, rgba(169, 221, 242, .55), rgba(242, 179, 76, .45)); }
+
+    h1, h2, h3, p, blockquote, figure, ul { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+    svg { display: block; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; border-radius: 8px; }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 400;
+      padding: 10px 16px;
+      border-radius: 99px;
+      background: var(--frost);
+      color: var(--ink);
+      font-size: 12px;
+      transform: translateY(-160%);
+      transition: transform .3s var(--ease);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .container {
+      width: calc(100% - var(--gutter) * 2);
+      max-width: var(--container);
+      margin-inline: auto;
+    }
+
+    #snow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* ---------- 2. 通用组件 ---------- */
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.5;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--text-mute);
+    }
+
+    .display {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.3rem, 6.4vw, 4.8rem);
+      line-height: 1.22;
+      letter-spacing: -.02em;
+      color: var(--frost);
+    }
+
+    .display em,
+    .hunt__title em,
+    .decline__title em,
+    .chain__title em,
+    .act__title em,
+    .footer__title em {
+      font-style: normal;
+      color: transparent;
+      background: linear-gradient(100deg, #F5FDFF 0%, #A9DDF2 48%, #6FE3C1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .body-copy {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.95;
+      letter-spacing: .035em;
+      color: var(--text-soft);
+    }
+
+    .section { position: relative; z-index: 2; padding: clamp(88px, 12vw, 150px) 0; }
+    main > section:not(.hero) { position: relative; z-index: 2; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: clamp(30px, 4.5vw, 56px);
+    }
+    .section-head::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(169, 221, 242, .28), transparent);
+    }
+    .section-index {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      color: var(--amber);
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 52px;
+      padding: 0 24px;
+      overflow: hidden;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      white-space: nowrap;
+      isolation: isolate;
+      transition: transform .35s var(--ease), box-shadow .45s ease, border-color .45s ease, background .45s ease, color .35s ease;
+    }
+    .btn svg { position: relative; z-index: 2; width: 16px; height: 16px; flex: 0 0 auto; }
+    .btn > span:not(.ripple) { position: relative; z-index: 2; }
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, .72) 45%, rgba(221, 244, 255, .32) 52%, transparent 72%);
+      transform: translateX(-135%) skewX(-16deg);
+      transition: transform .9s var(--ease);
+      pointer-events: none;
+    }
+    .btn:hover::before { transform: translateX(135%) skewX(-16deg); }
+    .btn:active { transform: scale(.965); }
+    .btn:disabled { opacity: .55; cursor: default; }
+
+    .btn--primary {
+      color: #06131F;
+      background: linear-gradient(118deg, #F5FDFF 0%, #CDEBF8 34%, #A9DDF2 68%, #7BE5C8 118%);
+      box-shadow: 0 12px 36px rgba(111, 182, 212, .22), inset 0 1px 0 rgba(255, 255, 255, .86);
+    }
+    .btn--primary:hover { box-shadow: 0 16px 50px rgba(111, 182, 212, .36), 0 0 26px rgba(111, 227, 193, .14), inset 0 1px 0 #fff; }
+    .btn--ghost {
+      color: var(--frost);
+      border: 1px solid rgba(169, 221, 242, .28);
+      background: rgba(10, 31, 50, .5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
+    .btn--ghost:hover { border-color: rgba(169, 221, 242, .58); background: rgba(18, 52, 77, .56); box-shadow: 0 0 28px rgba(111, 182, 212, .14); }
+
+    .glass {
+      position: relative;
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(221, 244, 255, .085) 0%, rgba(169, 221, 242, .025) 46%, rgba(10, 31, 50, .28) 100%);
+      box-shadow: 0 26px 70px rgba(0, 5, 12, .38), inset 0 1px 0 rgba(255, 255, 255, .14);
+    }
+    .glass::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(221, 244, 255, .7), transparent);
+      opacity: .6;
+      pointer-events: none;
+    }
+
+    .ripple {
+      position: absolute;
+      z-index: 3;
+      width: 12px;
+      height: 12px;
+      margin: -6px 0 0 -6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .55);
+      pointer-events: none;
+      animation: ripple .68s ease-out forwards;
+    }
+    .btn--ghost .ripple { background: rgba(169, 221, 242, .4); }
+    @keyframes ripple { to { transform: scale(18); opacity: 0; } }
+
+    .burst-bit {
+      position: absolute;
+      z-index: 8;
+      width: 7px;
+      height: 15px;
+      margin: -7px 0 0 -3px;
+      border-radius: 60% 60% 50% 50% / 70% 70% 40% 40%;
+      background: linear-gradient(180deg, #FFFFFF, #A9DDF2 72%, rgba(169, 221, 242, .3));
+      box-shadow: 0 0 8px rgba(221, 244, 255, .35);
+      pointer-events: none;
+      opacity: 0;
+      animation: bitFly .95s var(--ease-out) forwards;
+    }
+    .burst-bit.is-amber { background: linear-gradient(180deg, #FFF1C9, #F2B34C 70%, rgba(242, 179, 76, .3)); box-shadow: 0 0 8px rgba(242, 179, 76, .35); }
+    @keyframes bitFly {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(.4); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(var(--dx, 40px), var(--dy, -60px), 0) rotate(var(--rot, 180deg)) scale(1); }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      z-index: 150;
+      padding: 11px 18px;
+      border: 1px solid rgba(242, 179, 76, .35);
+      border-radius: 999px;
+      background: rgba(7, 25, 41, .94);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .34);
+      font-size: 11px;
+      letter-spacing: .06em;
+      color: var(--frost);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      transition: opacity .4s ease, transform .45s var(--ease);
+    }
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 130;
+      width: 100%;
+      height: 2px;
+      pointer-events: none;
+    }
+    .scroll-progress span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, rgba(169, 221, 242, .25), var(--ice) 35%, var(--amber) 68%, var(--aurora));
+      box-shadow: 0 0 12px rgba(242, 179, 76, .45);
+    }
+
+    /* ---------- 3. 顶部导航与首屏 ---------- */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: calc(14px + env(safe-area-inset-top)) var(--gutter) 14px;
+      border-bottom: 1px solid transparent;
+      transition: background .45s ease, border-color .45s ease, padding .45s ease;
+    }
+    .site-header.is-scrolled {
+      padding-top: calc(9px + env(safe-area-inset-top));
+      padding-bottom: 9px;
+      background: rgba(6, 19, 31, .985);
+      border-color: rgba(169, 221, 242, .1);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--frost); }
+    .brand__mark { width: 27px; height: 27px; flex: 0 0 auto; transition: transform .8s var(--ease); }
+    .brand:hover .brand__mark { transform: rotate(-8deg) scale(1.06); }
+    .brand__text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand__cn { font-family: var(--font-serif); font-size: 13px; letter-spacing: .12em; }
+    .brand__en { font-family: var(--font-mono); font-size: 7px; letter-spacing: .2em; color: var(--text-mute); margin-top: 3px; }
+    .site-nav { display: none; align-items: center; gap: clamp(20px, 2.6vw, 38px); }
+    .site-nav a {
+      position: relative;
+      padding: 6px 0;
+      font-size: 11px;
+      letter-spacing: .18em;
+      color: rgba(221, 244, 255, .64);
+      transition: color .35s ease;
+    }
+    .site-nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--amber), var(--ice));
+      transform: scaleX(0);
+      transform-origin: 100% 50%;
+      transition: transform .45s var(--ease);
+    }
+    .site-nav a:hover { color: var(--frost); }
+    .site-nav a:hover::after { transform: scaleX(1); transform-origin: 0 50%; }
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border: 1px solid rgba(242, 179, 76, .38);
+      border-radius: 999px;
+      background: rgba(242, 179, 76, .1);
+      font-size: 10px;
+      letter-spacing: .14em;
+      color: var(--amber-soft);
+      transition: background .35s ease, border-color .35s ease, transform .3s ease, box-shadow .35s ease;
+    }
+    .header-cta:hover { background: rgba(242, 179, 76, .18); border-color: rgba(242, 179, 76, .7); box-shadow: 0 0 24px rgba(242, 179, 76, .16); }
+    .header-cta:active { transform: scale(.96); }
+    .header-cta .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 104px var(--gutter) 138px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .hero__bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .hero__moon {
+      position: absolute;
+      top: 3%;
+      right: -3%;
+      width: clamp(150px, 21vw, 320px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 38% 34%, rgba(255, 255, 255, .95) 0%, rgba(225, 244, 253, .8) 22%, rgba(169, 221, 242, .3) 46%, rgba(111, 182, 212, .08) 62%, transparent 72%);
+      opacity: .55;
+    }
+    .hero__moon::after {
+      content: "";
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      border: 1px solid rgba(221, 244, 255, .16);
+    }
+    .hero__aurora {
+      position: absolute;
+      top: -18%;
+      left: -12%;
+      width: 88vw;
+      height: 62vh;
+      border-radius: 50%;
+      background: linear-gradient(180deg, transparent 0%, rgba(111, 227, 193, .13) 28%, rgba(169, 221, 242, .08) 54%, transparent 82%);
+      transform: rotate(-13deg) skewX(-9deg);
+      opacity: .85;
+      animation: auroraDrift 18s ease-in-out infinite alternate;
+    }
+    .hero__aurora--two {
+      top: -26%;
+      left: 22%;
+      width: 76vw;
+      height: 56vh;
+      background: linear-gradient(180deg, transparent 0%, rgba(155, 140, 255, .11) 32%, rgba(111, 227, 193, .06) 58%, transparent 84%);
+      transform: rotate(-6deg) skewX(12deg);
+      animation-duration: 23s;
+      animation-delay: -8s;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -1%, 0) rotate(-13deg) skewX(-9deg) scale(.97); opacity: .55; }
+      100% { transform: translate3d(3%, 2%, 0) rotate(-10deg) skewX(-7deg) scale(1.05); opacity: .95; }
+    }
+    .hero__stars {
+      position: absolute;
+      inset: 0 0 30% 0;
+      background-image:
+        radial-gradient(1px 1px at 8% 18%, rgba(255,255,255,.7), transparent 100%),
+        radial-gradient(1px 1px at 22% 42%, rgba(221,244,255,.55), transparent 100%),
+        radial-gradient(1.4px 1.4px at 35% 12%, rgba(255,255,255,.75), transparent 100%),
+        radial-gradient(1px 1px at 48% 28%, rgba(221,244,255,.5), transparent 100%),
+        radial-gradient(1.2px 1.2px at 62% 16%, rgba(255,255,255,.7), transparent 100%),
+        radial-gradient(1px 1px at 74% 38%, rgba(221,244,255,.5), transparent 100%),
+        radial-gradient(1.3px 1.3px at 86% 22%, rgba(255,255,255,.68), transparent 100%),
+        radial-gradient(1px 1px at 94% 8%, rgba(221,244,255,.5), transparent 100%),
+        radial-gradient(1px 1px at 14% 66%, rgba(255,255,255,.35), transparent 100%),
+        radial-gradient(1px 1px at 68% 58%, rgba(255,255,255,.3), transparent 100%);
+      opacity: .8;
+    }
+    .hero__ridge {
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 100%;
+      height: clamp(230px, 42vh, 430px);
+      opacity: .95;
+    }
+    .hero__ridge svg { width: 100%; height: 100%; }
+    .hero__shade {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 42%, transparent 0%, rgba(6, 19, 31, .1) 48%, rgba(6, 19, 31, .66) 100%),
+        linear-gradient(180deg, rgba(6, 19, 31, .62) 0%, rgba(6, 19, 31, .08) 28%, transparent 62%, rgba(6, 19, 31, .55) 100%);
+    }
+
+    .hero__inner {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(10px, 2vw, 34px);
+      align-items: center;
+      width: 100%;
+      max-width: var(--container);
+      margin-inline: auto;
+    }
+    .hero__copy { position: relative; z-index: 3; text-align: center; }
+    .hero__eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .hero__eyebrow::before, .hero__eyebrow::after { content: ""; width: 24px; height: 1px; background: linear-gradient(90deg, transparent, rgba(242, 179, 76, .7)); }
+    .hero__eyebrow::after { transform: scaleX(-1); }
+    .hero__title {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: .04em;
+      font-family: var(--font-serif);
+      font-size: clamp(6rem, 24vw, 11.6rem);
+      font-weight: 400;
+      line-height: .92;
+      letter-spacing: .05em;
+      text-indent: .05em;
+    }
+    .hero__char-mask { display: inline-block; overflow: hidden; padding: .06em 0 .14em; margin: -.06em 0 -.14em; }
+    .hero__char {
+      display: inline-block;
+      transform-origin: 50% 100%;
+      color: transparent;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EDF9FF 36%, #B9E4F6 72%, rgba(169, 221, 242, .62) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero__title-en {
+      margin-top: 16px;
+      font-family: var(--font-display);
+      font-size: clamp(.72rem, 1.4vw, 1rem);
+      letter-spacing: .48em;
+      text-indent: .48em;
+      color: var(--ice);
+    }
+    .hero__latin {
+      margin-top: 8px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13px;
+      letter-spacing: .08em;
+      color: rgba(242, 179, 76, .8);
+    }
+    .hero__lead {
+      max-width: 500px;
+      margin: 24px auto 0;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.95;
+      letter-spacing: .07em;
+      color: var(--text-soft);
+    }
+    .hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
+    .hero__actions .btn { min-width: 142px; }
+    .hero__hint {
+      margin-top: 18px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      color: rgba(221, 244, 255, .58);
+    }
+    .hero__hint b { color: var(--amber); font-weight: 500; }
+
+    .hero__visual { position: relative; z-index: 2; display: flex; justify-content: center; }
+    .hero__visual::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 5%;
+      z-index: 0;
+      width: 92%;
+      height: 30%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 50%, rgba(3, 12, 21, .72) 0%, rgba(3, 12, 21, .3) 42%, transparent 72%);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .owl-stage {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: min(68vw, 282px);
+      aspect-ratio: 600 / 740;
+      padding: 0;
+      border-radius: 40%;
+      cursor: pointer;
+      isolation: isolate;
+      transition: transform .5s var(--ease);
+    }
+    .owl-stage:hover { transform: translateY(-4px) scale(1.015); }
+    .owl-stage:active { transform: scale(.985); }
+    .owl-stage__aura {
+      position: absolute;
+      inset: 2% -8% 6% -8%;
+      z-index: 0;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 42%, rgba(169, 221, 242, .2) 0%, rgba(242, 179, 76, .06) 36%, transparent 68%);
+      pointer-events: none;
+    }
+    .owl-stage .owl-svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; }
+    .owl-stage .owl-svg .owl-ground-shadow { opacity: .55; }
+
+    .owl-head, .owl-wing, .owl-feet, .owl-beak { transform-box: fill-box; transition: transform .9s var(--ease); }
+    .owl-head { transform-origin: 50% 70%; }
+    .owl-wing--left { transform-origin: 72% 18%; }
+    .owl-wing--right { transform-origin: 28% 18%; }
+    .owl-eye-ring, .owl-eye-glow { opacity: 0; transition: opacity .55s ease; }
+
+    .owl-stage.is-awake .owl-head { transform: rotate(-3deg) translateY(-2px); }
+    .owl-stage.is-awake .owl-wing--left { transform: translate(-7px, -5px) rotate(-5deg); }
+    .owl-stage.is-awake .owl-wing--right { transform: translate(7px, -5px) rotate(5deg); }
+    .owl-stage.is-awake .owl-eye-ring { opacity: 1; animation: eyePulse 2.6s ease-in-out infinite; }
+    .owl-stage.is-awake .owl-eye-glow { opacity: .9; }
+    @keyframes eyePulse {
+      0%, 100% { opacity: .55; }
+      50% { opacity: 1; }
+    }
+
+    .owl-call {
+      position: absolute;
+      top: 5%;
+      right: -4%;
+      z-index: 4;
+      padding: 8px 13px;
+      border: 1px solid rgba(242, 179, 76, .42);
+      border-radius: 99px;
+      background: rgba(6, 19, 31, .86);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .06em;
+      color: var(--amber-soft);
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(8px) scale(.96);
+      transition: opacity .45s ease, transform .5s var(--ease-out);
+      pointer-events: none;
+    }
+    .owl-call.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+    .owl-call.is-pop { animation: callPop .45s var(--ease-out); }
+    @keyframes callPop {
+      0% { transform: translateY(4px) scale(.9); opacity: .4; }
+      60% { transform: translateY(-2px) scale(1.04); }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .owl-prompt {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: .22em;
+      color: rgba(221, 244, 255, .52);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .owl-prompt::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 0 rgba(242, 179, 76, .5); animation: promptPulse 2.4s ease-out infinite; }
+    @keyframes promptPulse {
+      0% { box-shadow: 0 0 0 0 rgba(242, 179, 76, .5); }
+      70%, 100% { box-shadow: 0 0 0 9px rgba(242, 179, 76, 0); }
+    }
+
+    .scroll-cue {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--overlap) + 14px + env(safe-area-inset-bottom));
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transform: translateX(-50%);
+      color: rgba(221, 244, 255, .5);
+    }
+    .scroll-cue__text { font-family: var(--font-mono); font-size: 8px; letter-spacing: .3em; text-indent: .3em; }
+    .scroll-cue__line { position: relative; width: 1px; height: 36px; overflow: hidden; background: rgba(169, 221, 242, .2); }
+    .scroll-cue__line::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 1px; height: 15px;
+      background: linear-gradient(180deg, transparent, var(--frost), var(--amber));
+      animation: scrollDrop 2.4s var(--ease) infinite;
+    }
+    @keyframes scrollDrop {
+      0% { transform: translateY(-18px); opacity: 0; }
+      28% { opacity: 1; }
+      100% { transform: translateY(40px); opacity: 0; }
+    }
+
+    /* ---------- 4. 01 外貌 · 浅色档案页 ---------- */
+    .look {
+      z-index: 3;
+      margin-top: calc(var(--overlap) * -1);
+      padding: clamp(78px, 10vw, 126px) 0 calc(clamp(84px, 11vw, 140px) + var(--overlap) * 1.5);
+      overflow: hidden;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background:
+        var(--noise),
+        radial-gradient(700px 420px at 88% 4%, rgba(111, 182, 212, .2), transparent 66%),
+        linear-gradient(180deg, #F6FBFD 0%, #E9F3F8 54%, #DCEAF1 100%);
+      background-size: 180px 180px, auto, auto;
+      background-repeat: repeat, no-repeat, no-repeat;
+      color: var(--ink-text);
+      box-shadow: 0 -24px 70px rgba(0, 5, 12, .28);
+    }
+    .look::before {
+      content: "";
+      position: absolute;
+      top: -160px;
+      right: -140px;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      border: 1px solid rgba(10, 34, 54, .07);
+      pointer-events: none;
+    }
+    .look .eyebrow { color: var(--ink-mute); }
+    .look .section-index { color: #B26A12; }
+    .look .section-head::after { background: linear-gradient(90deg, rgba(10, 34, 54, .18), transparent); }
+    .look .display { color: var(--ink-text); }
+    .look .display em { background: linear-gradient(100deg, #0B5678 0%, #238BAE 50%, #0E8B78 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .look .body-copy { color: var(--ink-soft); }
+
+    .look__head { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: end; margin-bottom: clamp(28px, 4vw, 46px); }
+    .look__head .body-copy { max-width: 520px; }
+    .look__grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch; }
+
+    .anatomy__stage {
+      position: relative;
+      padding: clamp(16px, 2.4vw, 26px);
+      border: 1px solid rgba(169, 221, 242, .2);
+      border-radius: 30px;
+      background:
+        radial-gradient(ellipse at 50% 32%, rgba(169, 221, 242, .18) 0%, transparent 60%),
+        linear-gradient(158deg, #0D2A40 0%, #071A2B 54%, #06131F 100%);
+      box-shadow: 0 28px 70px rgba(5, 23, 38, .26), inset 0 1px 0 rgba(255, 255, 255, .12);
+      overflow: hidden;
+    }
+    .anatomy__stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(169, 221, 242, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(169, 221, 242, .05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,.7), transparent 80%);
+      pointer-events: none;
+    }
+    .anatomy__plate {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: .2em;
+      color: rgba(221, 244, 255, .46);
+    }
+    .anatomy__plate span { display: block; margin-top: 3px; color: rgba(242, 179, 76, .75); }
+    .anatomy__canvas { position: relative; width: 100%; max-width: 520px; aspect-ratio: 600 / 740; margin-inline: auto; }
+    .anatomy__owl { position: absolute; inset: 0; }
+    .anatomy__owl svg { width: 100%; height: 100%; overflow: visible; }
+    .anatomy__stage[data-active="eyes"] .owl-eye-ring { opacity: 1; }
+    .anatomy__stage[data-active="eyes"] .owl-eye-glow { opacity: .65; }
+    .anatomy__stage[data-active="wings"] .owl-wing--left { transform: translate(-5px, -3px) rotate(-3deg); }
+    .anatomy__stage[data-active="wings"] .owl-wing--right { transform: translate(5px, -3px) rotate(3deg); }
+    .anatomy__stage[data-active="feet"] .owl-feet { transform: translateY(-3px); }
+    .anatomy__stage[data-active="beak"] .owl-beak { transform: scale(1.1); transform-origin: 50% 20%; }
+
+    .hotspot {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid rgba(255, 217, 138, .86);
+      border-radius: 50%;
+      background: rgba(6, 19, 31, .74);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      transition: transform .35s var(--ease), background .35s ease, box-shadow .35s ease, border-color .35s ease;
+    }
+    .hotspot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      transition: background .3s ease, transform .3s ease;
+    }
+    .hotspot::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border: 1px solid rgba(255, 217, 138, .55);
+      border-radius: 50%;
+      animation: hotspotPulse 2.7s ease-out infinite;
+      pointer-events: none;
+    }
+    .hotspot:hover { transform: translate(-50%, -50%) scale(1.12); background: rgba(15, 42, 64, .92); }
+    .hotspot.is-active {
+      background: var(--amber);
+      border-color: var(--amber-soft);
+      box-shadow: 0 0 0 7px rgba(242, 179, 76, .16), 0 0 26px rgba(242, 179, 76, .55);
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    .hotspot.is-active::after { background: #06131F; transform: scale(1.1); }
+    .hotspot.is-active::before { animation: none; opacity: 0; }
+    .hotspot__label {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      z-index: 5;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: #06131F;
+      color: var(--frost);
+      font-size: 10px;
+      line-height: 1.4;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, 4px);
+      transition: opacity .3s ease, transform .3s var(--ease);
+      pointer-events: none;
+    }
+    .hotspot:hover .hotspot__label,
+    .hotspot:focus-visible .hotspot__label,
+    .hotspot.is-active .hotspot__label { opacity: 1; transform: translate(-50%, 0); }
+    @keyframes hotspotPulse {
+      0% { transform: scale(1); opacity: .75; }
+      70%, 100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    .part-info {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(24px, 3.2vw, 38px);
+      border: 1px solid rgba(10, 34, 54, .12);
+      border-radius: 28px;
+      background: linear-gradient(150deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .48));
+      box-shadow: 0 22px 50px rgba(24, 66, 92, .1), inset 0 1px 0 rgba(255, 255, 255, .9);
+      color: var(--ink-text);
+    }
+    .part-info__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .2em;
+      color: #B26A12;
+    }
+    .part-info__eyebrow::before { content: ""; width: 20px; height: 1px; background: #B26A12; opacity: .6; }
+    .part-info__body { flex: 1; }
+    .part-info.is-in .part-info__body { animation: infoIn .5s var(--ease-out) both; }
+    @keyframes infoIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .part-info h3 {
+      margin-bottom: 16px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: -.01em;
+    }
+    .part-info h3 span { display: block; margin-top: 8px; font-family: var(--font-mono); font-size: 9px; font-weight: 400; letter-spacing: .2em; color: var(--ink-mute); }
+    .part-info p { font-size: 14px; font-weight: 300; line-height: 1.95; letter-spacing: .035em; color: var(--ink-soft); }
+    .part-info__meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(10, 34, 54, .12);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .06em;
+      color: #315A70;
+    }
+    .part-info__meta span { padding: 5px 9px; border: 1px solid rgba(10, 34, 54, .14); border-radius: 99px; background: rgba(255, 255, 255, .45); }
+    .part-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 26px; }
+    .part-tab {
+      padding: 8px 12px;
+      border: 1px solid rgba(10, 34, 54, .16);
+      border-radius: 99px;
+      background: transparent;
+      font-size: 11px;
+      letter-spacing: .08em;
+      color: var(--ink-soft);
+      transition: background .3s ease, color .3s ease, border-color .3s ease, transform .3s ease;
+    }
+    .part-tab:hover { border-color: rgba(10, 34, 54, .4); transform: translateY(-1px); }
+    .part-tab.is-active { background: var(--ink-text); color: var(--snow); border-color: var(--ink-text); }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 18px;
+      margin-top: clamp(26px, 4vw, 42px);
+      border-top: 1px solid rgba(10, 34, 54, .16);
+    }
+    .fact-stat { padding: 18px 0 16px; border-bottom: 1px solid rgba(10, 34, 54, .12); }
+    .fact-stat__value { font-family: var(--font-display); font-size: clamp(1.55rem, 3vw, 2.2rem); font-weight: 300; letter-spacing: -.02em; line-height: 1.15; color: var(--ink-text); }
+    .fact-stat__value small { font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; color: var(--ink-mute); margin-left: 4px; }
+    .fact-stat__label { margin-top: 6px; font-size: 11px; letter-spacing: .12em; color: var(--ink-soft); }
+    .fact-stat__note { margin-top: 3px; font-size: 10px; color: var(--ink-mute); }
+    .look__hint { margin-top: 18px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; color: var(--ink-mute); }
+
+    /* ---------- 5. 02 栖居 ---------- */
+    .habitat {
+      z-index: 4;
+      margin-top: calc(var(--overlap) * -1);
+      padding-top: calc(clamp(88px, 12vw, 150px) + var(--overlap));
+      overflow: hidden;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: linear-gradient(180deg, rgba(7, 26, 43, .95) 0%, rgba(7, 26, 43, .82) 52%, rgba(7, 26, 43, .9) 100%);
+    }
+    .habitat__head { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: end; margin-bottom: clamp(28px, 4vw, 42px); }
+    .habitat__head .body-copy { max-width: 480px; }
+    .hab-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .hab-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: rgba(10, 31, 50, .46);
+      font-size: 11px;
+      letter-spacing: .1em;
+      color: rgba(221, 244, 255, .7);
+      transition: background .35s ease, color .35s ease, border-color .35s ease, transform .3s ease;
+    }
+    .hab-tab span { font-family: var(--font-mono); font-size: 8px; opacity: .6; }
+    .hab-tab:hover { border-color: rgba(169, 221, 242, .5); transform: translateY(-1px); }
+    .hab-tab.is-active { background: var(--amber); color: #06131F; border-color: var(--amber); font-weight: 500; }
+    .hab-tab.is-active span { opacity: .7; }
+
+    .habitat__stage {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: #071A2B;
+      box-shadow: 0 28px 80px rgba(0, 5, 12, .4);
+    }
+    .habitat__scenes { position: relative; height: 310px; overflow: hidden; }
+    .hab-scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity .8s ease, transform 1.1s var(--ease-out);
+      pointer-events: none;
+    }
+    .hab-scene.is-active { opacity: 1; transform: scale(1); }
+    .hab-scene svg { width: 100%; height: 100%; }
+    .habitat__shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(4, 14, 24, .74) 0%, rgba(4, 14, 24, .1) 46%, transparent 70%);
+      pointer-events: none;
+    }
+    .habitat__overlay {
+      position: relative;
+      z-index: 3;
+      padding: 22px 22px 24px;
+      border-top: 1px solid rgba(169, 221, 242, .14);
+      background: rgba(6, 19, 31, .86);
+    }
+    .habitat__overlay.is-in { animation: infoIn .55s var(--ease-out) both; }
+    .habitat__overlay .eyebrow { color: var(--amber); }
+    .habitat__overlay h3 { margin: 10px 0 10px; font-family: var(--font-serif); font-size: clamp(1.45rem, 2.4vw, 1.95rem); font-weight: 400; line-height: 1.35; color: var(--frost); }
+    .habitat__overlay p { font-size: 13px; font-weight: 300; line-height: 1.9; letter-spacing: .03em; color: var(--text-soft); }
+    .hab-facts { display: grid; gap: 7px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(169, 221, 242, .12); }
+    .hab-facts li { position: relative; padding-left: 15px; font-size: 11px; letter-spacing: .05em; color: rgba(221, 244, 255, .64); }
+    .hab-facts li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); opacity: .85; }
+
+    /* ---------- 6. 03 习性 · 捕猎分步 ---------- */
+    .habits { background: linear-gradient(180deg, rgba(6, 19, 31, .72) 0%, rgba(7, 24, 40, .84) 48%, rgba(6, 19, 31, .78) 100%); }
+    .habits__head { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: end; margin-bottom: clamp(28px, 4vw, 42px); }
+    .habits__head .body-copy { max-width: 500px; }
+    .hunt { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: stretch; }
+    .hunt__scene {
+      position: relative;
+      height: 356px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(221, 244, 255, .16) 0%, rgba(169, 221, 242, .05) 22%, transparent 42%),
+        linear-gradient(180deg, #0A2236 0%, #0C2B43 48%, #071A2B 100%);
+      box-shadow: 0 24px 60px rgba(0, 5, 12, .36);
+      cursor: pointer;
+      isolation: isolate;
+    }
+    .hunt__scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 18% 22%, rgba(255,255,255,.6), transparent 100%),
+        radial-gradient(1px 1px at 42% 14%, rgba(255,255,255,.45), transparent 100%),
+        radial-gradient(1px 1px at 66% 30%, rgba(255,255,255,.5), transparent 100%),
+        radial-gradient(1px 1px at 88% 12%, rgba(255,255,255,.55), transparent 100%);
+      pointer-events: none;
+    }
+    .hunt__moon {
+      position: absolute;
+      top: 10%;
+      right: 12%;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 36%, rgba(255,255,255,.92), rgba(221,244,255,.55) 36%, rgba(169,221,242,.12) 66%, transparent 74%);
+      opacity: .6;
+      pointer-events: none;
+    }
+    .hunt__ground { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 44%; pointer-events: none; }
+    .hunt__ground svg { width: 100%; height: 100%; }
+    .hunt__perch {
+      position: absolute;
+      right: 8%;
+      bottom: 19%;
+      width: 22%;
+      height: 12%;
+      border-radius: 50% 50% 42% 42%;
+      background: linear-gradient(180deg, #E9F7FE 0%, #B7D8EA 55%, #7FA8C0 100%);
+      box-shadow: inset 0 -8px 16px rgba(6, 19, 31, .28);
+      pointer-events: none;
+    }
+    .hunt__owl {
+      position: absolute;
+      right: 4%;
+      bottom: 14%;
+      z-index: 2;
+      width: 42%;
+      max-width: 270px;
+      transform-origin: 50% 82%;
+      transition: transform 1.15s cubic-bezier(.2, .8, .2, 1), opacity .3s ease;
+      pointer-events: none;
+    }
+    .hunt__owl svg { width: 100%; height: auto; overflow: visible; }
+    .hunt__flyer {
+      position: absolute;
+      left: 54%;
+      top: 5%;
+      z-index: 3;
+      width: 36%;
+      max-width: 250px;
+      opacity: 0;
+      transform: rotate(-6deg) scale(.9);
+      transition:
+        left 1.05s cubic-bezier(.2, .8, .2, 1),
+        top 1.05s cubic-bezier(.2, .8, .2, 1),
+        opacity .35s ease,
+        transform 1.05s cubic-bezier(.2, .8, .2, 1);
+      pointer-events: none;
+    }
+    .hunt__flyer svg { width: 100%; height: auto; overflow: visible; }
+    .hunt__path {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity .45s ease;
+      pointer-events: none;
+    }
+    .hunt__path path {
+      stroke-dasharray: 5 12;
+      animation: pathDash 1.1s linear infinite;
+    }
+    @keyframes pathDash { to { stroke-dashoffset: -34; } }
+    .hunt__lemming {
+      position: absolute;
+      left: 16%;
+      bottom: 27%;
+      z-index: 3;
+      width: 14%;
+      max-width: 78px;
+      transition: opacity .4s ease, transform .5s var(--ease);
+      pointer-events: none;
+    }
+    .hunt__lemming svg { width: 100%; height: auto; overflow: visible; }
+    .hunt__focus {
+      position: absolute;
+      left: 23%;
+      bottom: 24%;
+      z-index: 1;
+      width: 34%;
+      aspect-ratio: 1;
+      transform: translate(-50%, 25%);
+      opacity: 0;
+      transition: opacity .45s ease;
+      pointer-events: none;
+    }
+    .hunt__focus i {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(242, 179, 76, .55);
+      border-radius: 50%;
+      animation: focusPulse 2s ease-out infinite;
+    }
+    .hunt__focus i:nth-child(2) { inset: 18%; animation-delay: .3s; }
+    .hunt__focus i:nth-child(3) { inset: 36%; animation-delay: .6s; }
+    @keyframes focusPulse {
+      0% { transform: scale(.86); opacity: .1; }
+      45% { opacity: .8; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+    .hunt__pellet {
+      position: absolute;
+      left: 48%;
+      bottom: 12%;
+      z-index: 3;
+      width: 12%;
+      max-width: 66px;
+      opacity: 0;
+      transform: translateY(10px) scale(.8);
+      transition: opacity .5s ease, transform .6s var(--ease-out);
+      pointer-events: none;
+    }
+    .hunt__pellet svg { width: 100%; height: auto; }
+    .hunt__pellet-label {
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      transform: translate(-50%, -4px);
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: .12em;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+    .hunt__caption {
+      position: absolute;
+      left: 16px;
+      bottom: 14px;
+      z-index: 4;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: .16em;
+      color: rgba(221, 244, 255, .5);
+      pointer-events: none;
+    }
+
+    #huntStage[data-step="1"] .hunt__focus { opacity: 1; }
+    #huntStage[data-step="1"] .hunt__owl .owl-eye-ring,
+    #huntStage[data-step="2"] .hunt__owl .owl-eye-ring,
+    #huntStage[data-step="3"] .hunt__owl .owl-eye-ring { opacity: 1; }
+    #huntStage[data-step="1"] .hunt__owl .owl-eye-glow,
+    #huntStage[data-step="2"] .hunt__owl .owl-eye-glow,
+    #huntStage[data-step="3"] .hunt__owl .owl-eye-glow { opacity: .8; }
+    #huntStage[data-step="2"] .hunt__owl,
+    #huntStage[data-step="3"] .hunt__owl { opacity: 0; transform: scale(.92); }
+    #huntStage[data-step="2"] .hunt__flyer { left: 34%; top: 15%; opacity: 1; transform: rotate(-32deg) scale(1.02); }
+    #huntStage[data-step="3"] .hunt__flyer { left: 14%; top: 40%; opacity: 1; transform: rotate(-18deg) scale(1); }
+    #huntStage[data-step="4"] .hunt__flyer { left: 14%; top: 48%; opacity: 0; transform: rotate(0) scale(.86); }
+    #huntStage[data-step="2"] .hunt__path,
+    #huntStage[data-step="3"] .hunt__path { opacity: 1; }
+    #huntStage[data-step="4"] .hunt__owl { opacity: 1; transform: none; }
+    #huntStage[data-step="2"] .hunt__lemming,
+    #huntStage[data-step="3"] .hunt__lemming,
+    #huntStage[data-step="4"] .hunt__lemming { opacity: 0; transform: translateY(8px) scale(.55); }
+    #huntStage[data-step="4"] .hunt__pellet { opacity: 1; transform: translateY(0) scale(1); }
+
+    .hunt__hud {
+      display: flex;
+      flex-direction: column;
+      padding: clamp(22px, 3vw, 34px);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: linear-gradient(150deg, rgba(12, 38, 58, .82), rgba(7, 24, 40, .72));
+      box-shadow: 0 24px 60px rgba(0, 5, 12, .32), inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
+    .hunt__step { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; color: var(--amber); }
+    .hunt__step span:last-child { color: var(--text-mute); }
+    .hunt__title { font-family: var(--font-serif); font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 400; line-height: 1.2; letter-spacing: -.01em; margin-bottom: 16px; }
+    .hunt__text { min-height: 6.2em; font-size: 14px; font-weight: 300; line-height: 1.95; letter-spacing: .035em; color: var(--text-soft); }
+    .hunt__copy.is-pop { animation: infoIn .45s var(--ease-out) both; }
+    .hunt__dots { display: flex; gap: 7px; margin: 24px 0 22px; }
+    .hunt__dot { width: 26px; height: 6px; padding: 0; border-radius: 99px; background: rgba(169, 221, 242, .18); transition: width .4s var(--ease), background .35s ease; }
+    .hunt__dot:hover { background: rgba(169, 221, 242, .4); }
+    .hunt__dot.is-active { width: 42px; background: var(--amber); box-shadow: 0 0 14px rgba(242, 179, 76, .45); }
+    .hunt__controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+    .hunt__controls .btn { height: 48px; padding: 0 20px; font-size: 12px; }
+    .hunt__tip { margin-top: 14px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; color: var(--text-mute); }
+
+    /* ---------- 7. 04 现状 ---------- */
+    .decline {
+      background:
+        radial-gradient(700px 420px at 84% 8%, rgba(242, 179, 76, .1), transparent 68%),
+        linear-gradient(180deg, rgba(9, 21, 32, .76) 0%, rgba(10, 21, 30, .9) 50%, rgba(7, 19, 31, .82) 100%);
+    }
+    .decline__head { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: end; margin-bottom: clamp(28px, 4vw, 44px); }
+    .decline__head .body-copy { max-width: 500px; }
+    .decline__title em { background: linear-gradient(100deg, #FFF3D4 0%, #F2B34C 58%, #E98A3A 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .decline__stats { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 178px;
+      padding: clamp(20px, 2.5vw, 28px);
+      border-radius: 24px;
+    }
+    .stat-card--wide { grid-column: auto; }
+    .stat-card__value {
+      display: flex;
+      align-items: baseline;
+      gap: .02em;
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 6.4vw, 5.4rem);
+      font-weight: 200;
+      line-height: .92;
+      letter-spacing: -.05em;
+      font-variant-numeric: tabular-nums;
+      color: transparent;
+      background: linear-gradient(180deg, #FFF6DF 0%, #F2B34C 62%, rgba(233, 138, 58, .7) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-card--vu .stat-card__value { background: linear-gradient(180deg, #FFFFFF 0%, #F2B34C 80%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-card--range .stat-card__value { font-size: clamp(1.9rem, 3.6vw, 3rem); letter-spacing: -.035em; background: linear-gradient(180deg, #FFFFFF 0%, #A9DDF2 78%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-card__label { margin-top: 18px; font-size: 13px; letter-spacing: .06em; color: var(--frost); }
+    .stat-card__label span { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .16em; color: var(--text-mute); }
+    .stat-card__note { margin-top: 8px; font-size: 10px; line-height: 1.6; color: var(--text-mute); }
+
+    .chart {
+      margin-top: 16px;
+      padding: clamp(20px, 3vw, 34px);
+      border-radius: 28px;
+      overflow: hidden;
+    }
+    .chart__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .chart__title { font-family: var(--font-serif); font-size: clamp(1.25rem, 2.2vw, 1.7rem); font-weight: 400; color: var(--frost); }
+    .chart__legend { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; color: var(--text-mute); }
+    .chart__legend::before { content: ""; width: 20px; height: 2px; background: linear-gradient(90deg, var(--ice), var(--amber)); }
+    .chart__plot { margin: 4px -6px 0; }
+    .chart__plot svg { width: 100%; height: auto; overflow: visible; }
+    .pop-grid { stroke: rgba(169, 221, 242, .13); stroke-width: 1; stroke-dasharray: 3 5; }
+    .pop-axis { fill: rgba(221, 244, 255, .58); font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; }
+    .pop-area { fill: url(#popArea); }
+    .pop-line { fill: none; stroke: url(#popLine); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .pop-point { cursor: pointer; outline: none; }
+    .pop-hit { fill: transparent; r: 46px; }
+    .pop-ring { fill: none; stroke: rgba(242, 179, 76, .6); stroke-width: 1.5; opacity: 0; transition: opacity .3s ease; }
+    .pop-dot { fill: #071A2B; stroke: var(--amber); stroke-width: 2.2; transform-box: fill-box; transform-origin: center; transition: transform .3s var(--ease), fill .3s ease, stroke .3s ease; }
+    .pop-point:hover .pop-dot { transform: scale(1.3); }
+    .pop-point:focus-visible .pop-dot { stroke: #fff; transform: scale(1.3); }
+    .pop-point.is-active .pop-dot { fill: var(--amber); stroke: #FFF2D2; transform: scale(1.45); }
+    .pop-point.is-active .pop-ring { opacity: 1; }
+    .js .pop-line { stroke-dasharray: 1000; stroke-dashoffset: 1000; transition: stroke-dashoffset 2.1s var(--ease-out) .25s; }
+    .js .chart.is-visible .pop-line { stroke-dashoffset: 0; }
+    .js .pop-point { opacity: 0; transition: opacity .5s ease calc(.45s + var(--i, 0) * .09s); }
+    .js .chart.is-visible .pop-point { opacity: 1; }
+    .chart__readout {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 8px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(169, 221, 242, .14);
+    }
+    .chart__year { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 300; line-height: 1; color: var(--amber); letter-spacing: -.03em; }
+    .chart__readout-text { display: flex; flex-direction: column; gap: 3px; }
+    .chart__readout-text strong { font-size: 14px; font-weight: 500; letter-spacing: .05em; color: var(--frost); }
+    .chart__readout-text span { font-size: 11px; color: var(--text-soft); letter-spacing: .04em; }
+    .chart__readout.is-pop { animation: infoIn .4s var(--ease-out) both; }
+    .chart__hint { margin-top: 10px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; color: var(--text-mute); }
+    .chart__note { margin-top: 16px; font-size: 10px; line-height: 1.8; color: var(--text-mute); letter-spacing: .02em; }
+    .decline__quote {
+      margin-top: clamp(34px, 5vw, 54px);
+      padding-left: clamp(18px, 2.6vw, 28px);
+      border-left: 2px solid var(--amber);
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 2.7vw, 2rem);
+      line-height: 1.7;
+      color: var(--frost);
+      max-width: 760px;
+    }
+    .decline__quote span { color: var(--amber-soft); }
+
+    /* ---------- 8. 05 连锁 ---------- */
+    .chain { background: linear-gradient(180deg, rgba(7, 19, 31, .74), rgba(7, 22, 36, .84) 50%, rgba(6, 19, 31, .78)); }
+    .chain__head { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: end; margin-bottom: clamp(28px, 4vw, 42px); }
+    .chain__head .body-copy { max-width: 520px; }
+    .chain__board { position: relative; display: grid; grid-template-columns: 1fr; gap: 12px; margin: 0 0 26px; }
+    .chain-node {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      padding: 22px 20px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(10, 31, 50, .56);
+      text-align: left;
+      color: var(--frost);
+      opacity: .68;
+      transition: transform .45s var(--ease), border-color .45s ease, background .45s ease, box-shadow .45s ease, opacity .45s ease;
+    }
+    .chain-node:hover { opacity: 1; border-color: rgba(169, 221, 242, .48); transform: translateY(-3px); }
+    .chain-node.is-active {
+      opacity: 1;
+      border-color: rgba(242, 179, 76, .55);
+      background: linear-gradient(150deg, rgba(242, 179, 76, .13), rgba(10, 31, 50, .7));
+      box-shadow: 0 18px 46px rgba(0, 5, 12, .32), 0 0 34px rgba(242, 179, 76, .07);
+      transform: translateY(-4px);
+      animation: nodePop .55s var(--ease-out);
+    }
+    @keyframes nodePop {
+      0% { transform: translateY(0) scale(.97); }
+      60% { transform: translateY(-6px) scale(1.015); }
+      100% { transform: translateY(-4px) scale(1); }
+    }
+    .chain-node__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+    .chain-node__num { font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; color: var(--text-mute); }
+    .chain-node__icon { width: 30px; height: 30px; color: rgba(169, 221, 242, .8); transition: color .4s ease; }
+    .chain-node.is-active .chain-node__icon { color: var(--amber); }
+    .chain-node h3 { margin-bottom: 8px; font-family: var(--font-serif); font-size: 1.3rem; font-weight: 400; line-height: 1.3; }
+    .chain-node p { font-size: 12px; font-weight: 300; line-height: 1.8; letter-spacing: .03em; color: var(--text-soft); }
+    .chain__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .chain__tip { font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; color: var(--text-mute); }
+    .chain__result {
+      max-width: 760px;
+      margin: 28px auto 0;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+      line-height: 1.7;
+      color: var(--frost);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .7s ease, transform .8s var(--ease-out);
+    }
+    .chain__result.is-visible { opacity: 1; transform: translateY(0); }
+    .chain__result em { font-style: normal; color: var(--amber-soft); }
+    .chain__foot { max-width: 700px; margin: 16px auto 0; text-align: center; font-size: 12px; font-weight: 300; line-height: 1.85; letter-spacing: .04em; color: var(--text-mute); }
+
+    /* ---------- 9. 06 守护 ---------- */
+    .act {
+      z-index: 4;
+      margin-top: calc(var(--overlap) * -1);
+      padding-top: calc(clamp(92px, 12vw, 156px) + var(--overlap));
+      overflow: hidden;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background:
+        radial-gradient(700px 480px at 84% 8%, rgba(111, 227, 193, .12), transparent 68%),
+        radial-gradient(560px 420px at 10% 38%, rgba(169, 221, 242, .09), transparent 68%),
+        linear-gradient(180deg, rgba(6, 24, 36, .96) 0%, rgba(7, 26, 40, .88) 54%, rgba(6, 19, 31, .96) 100%);
+    }
+    .act__head { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: end; margin-bottom: clamp(28px, 4vw, 42px); }
+    .act__head .body-copy { max-width: 520px; }
+    .act__title em { background: linear-gradient(100deg, #F5FDFF 0%, #A9DDF2 46%, #6FE3C1 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .act__layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    .act__list { display: grid; gap: 9px; }
+    .act-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      padding: 18px 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(8, 26, 42, .62);
+      text-align: left;
+      color: var(--frost);
+      transition: transform .35s var(--ease), border-color .35s ease, background .4s ease, box-shadow .4s ease;
+    }
+    .act-item:hover { border-color: rgba(169, 221, 242, .46); transform: translateY(-2px); }
+    .act-item:active { transform: scale(.992); }
+    .act-item.is-done {
+      border-color: rgba(111, 227, 193, .46);
+      background: linear-gradient(120deg, rgba(111, 227, 193, .1), rgba(8, 26, 42, .7));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 28px rgba(111, 227, 193, .05);
+    }
+    .act-check {
+      position: relative;
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+      margin-top: 1px;
+      border: 1px solid rgba(169, 221, 242, .5);
+      border-radius: 50%;
+      transition: background .35s ease, border-color .35s ease, transform .35s var(--ease);
+    }
+    .act-check::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 3px;
+      width: 7px;
+      height: 12px;
+      border-right: 2px solid #06131F;
+      border-bottom: 2px solid #06131F;
+      transform: rotate(42deg) scale(.5);
+      opacity: 0;
+      transition: opacity .25s ease, transform .35s var(--ease-out);
+    }
+    .act-item.is-done .act-check { background: var(--aurora); border-color: var(--aurora); transform: scale(1.06); }
+    .act-item.is-done .act-check::after { opacity: 1; transform: rotate(42deg) scale(1); }
+    .act-item__num { flex: 0 0 auto; margin-top: 4px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; color: var(--text-mute); }
+    .act-item__body h3 { margin-bottom: 4px; font-size: 14px; font-weight: 500; letter-spacing: .06em; }
+    .act-item__body p { font-size: 12px; font-weight: 300; line-height: 1.75; letter-spacing: .02em; color: var(--text-soft); }
+    .act__meter {
+      position: relative;
+      padding: clamp(26px, 3vw, 34px) clamp(22px, 3vw, 30px);
+      border-radius: 28px;
+      text-align: center;
+      background: linear-gradient(155deg, rgba(13, 42, 62, .82), rgba(7, 24, 40, .78));
+      transition: border-color .5s ease, box-shadow .5s ease;
+    }
+    .act__meter.is-complete {
+      border-color: rgba(242, 179, 76, .5);
+      box-shadow: 0 26px 70px rgba(0, 5, 12, .38), 0 0 60px rgba(242, 179, 76, .1), inset 0 1px 0 rgba(255, 255, 255, .18);
+    }
+    .act-ring { position: relative; width: 152px; height: 152px; margin: 0 auto 18px; }
+    .act-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .act-ring__track { fill: none; stroke: rgba(169, 221, 242, .14); stroke-width: 5; }
+    .act-ring__bar { fill: none; stroke: url(#actRingGrad); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 351.86; stroke-dashoffset: 351.86; transition: stroke-dashoffset .9s var(--ease-out); }
+    .act-ring__text { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 2.1rem; font-weight: 300; letter-spacing: -.03em; color: var(--frost); }
+    .act-ring__text span { display: block; line-height: 1; }
+    .act-ring__text small { display: block; font-family: var(--font-mono); font-size: 8px; letter-spacing: .16em; color: var(--text-mute); text-align: center; margin-top: 2px; }
+    .act__meter.is-complete .act-ring__text { color: var(--amber-soft); }
+    .act__meter h3 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw, 1.9rem); font-weight: 400; line-height: 1.35; margin-bottom: 10px; }
+    .act__meter > p { font-size: 12px; font-weight: 300; line-height: 1.85; color: var(--text-soft); }
+    .act__meter .btn { width: 100%; margin-top: 22px; }
+    .act__small { margin-top: 14px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .06em; color: var(--text-mute); line-height: 1.7; }
+    .act__note { margin-top: 22px; font-size: 11px; line-height: 1.8; color: var(--text-mute); letter-spacing: .03em; max-width: 680px; }
+
+    /* ---------- 10. 页脚、入场与降级 ---------- */
+    .site-footer {
+      position: relative;
+      z-index: 2;
+      padding: clamp(56px, 7vw, 88px) 0 calc(26px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(6, 19, 31, .9), #030D16 68%);
+      border-top: 1px solid rgba(169, 221, 242, .08);
+    }
+    .footer__top { display: grid; grid-template-columns: 1fr; gap: 34px; padding-bottom: clamp(32px, 4vw, 48px); border-bottom: 1px solid rgba(169, 221, 242, .1); }
+    .footer__title { margin-top: 16px; font-family: var(--font-serif); font-size: clamp(2rem, 4.6vw, 3.9rem); font-weight: 400; line-height: 1.24; letter-spacing: -.02em; }
+    .footer__sources .eyebrow { margin-bottom: 12px; }
+    .footer__sources p { font-size: 11px; line-height: 1.9; letter-spacing: .02em; color: var(--text-soft); }
+    .footer__sources p + p { margin-top: 8px; color: var(--text-mute); }
+    .footer__bottom { display: flex; flex-direction: column; gap: 14px; padding-top: 22px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; color: rgba(221, 244, 255, .44); }
+    .footer__brand { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .footer__brand .brand__mark { width: 18px; height: 18px; color: rgba(221, 244, 255, .7); }
+    .footer__nav { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer__nav a { padding: 3px 0; transition: color .3s ease; }
+    .footer__nav a:hover { color: var(--frost); }
+
+    .js .reveal { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity .9s ease var(--delay, 0ms), transform 1.1s var(--ease-out) var(--delay, 0ms); }
+    .js .reveal.is-visible { opacity: 1; transform: translate3d(0, 0, 0); }
+    .display > .reveal, .display em.reveal { display: inline-block; }
+
+    .js .hero-reveal { opacity: 0; transform: translate3d(0, 20px, 0); transition: opacity 1s ease var(--d, 0s), transform 1.15s var(--ease-out) var(--d, 0s); }
+    .js .is-loaded .hero-reveal { opacity: 1; transform: translate3d(0, 0, 0); }
+    .js .hero__char { opacity: 0; transform: translate3d(0, 112%, 0) rotate(2deg); transition: transform 1.45s var(--ease-out) calc(.28s + var(--i) * .12s), opacity .85s ease calc(.28s + var(--i) * .12s); }
+    .js .is-loaded .hero__char { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+    .js .scroll-cue { opacity: 0; transition: opacity 1s ease 1.3s; }
+    .js .is-loaded .scroll-cue { opacity: 1; }
+
+    @media (min-width: 760px) {
+      .look__head, .habitat__head, .habits__head, .decline__head, .chain__head, .act__head { grid-template-columns: 1.08fr .92fr; gap: 40px; }
+      .look__head .body-copy, .habitat__head .body-copy, .habits__head .body-copy, .decline__head .body-copy, .chain__head .body-copy, .act__head .body-copy { justify-self: end; }
+      .look__grid { grid-template-columns: 1.02fr .98fr; gap: 22px; }
+      .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 22px; }
+      .decline__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      .stat-card--wide { grid-column: span 1; }
+      .hunt { grid-template-columns: 1.12fr .88fr; gap: 18px; }
+      .hunt__scene { height: 470px; border-radius: 30px; }
+      .hunt__hud { border-radius: 30px; }
+      .footer__top { grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: end; }
+      .footer__sources { justify-self: end; max-width: 470px; }
+      .footer__bottom { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
+      .btn { height: 56px; padding: 0 28px; }
+      .hero__lead { font-size: 15px; }
+    }
+
+    @media (min-width: 900px) {
+      .site-nav { display: flex; }
+      .hero { padding-top: 112px; padding-bottom: 128px; }
+      .hero__inner { grid-template-columns: 1.02fr .98fr; gap: 20px; }
+      .hero__copy { text-align: left; }
+      .hero__title { justify-content: flex-start; font-size: clamp(7.2rem, 11.4vw, 10.8rem); }
+      .hero__lead { margin-left: 0; }
+      .hero__actions { justify-content: flex-start; }
+      .hero__eyebrow::before { display: none; }
+      .owl-stage { width: min(100%, 470px); margin-left: auto; }
+      .owl-call { right: 2%; top: 7%; }
+      .habitat__stage { height: 560px; }
+      .habitat__scenes { position: absolute; inset: 0; height: auto; }
+      .habitat__shade { background: linear-gradient(90deg, rgba(4, 14, 24, .82) 0%, rgba(4, 14, 24, .36) 44%, transparent 66%), linear-gradient(0deg, rgba(4, 14, 24, .55) 0%, transparent 40%); }
+      .habitat__overlay { position: absolute; left: 28px; bottom: 28px; width: min(420px, 46%); padding: 26px 28px; border: 1px solid rgba(169, 221, 242, .2); border-radius: 24px; background: rgba(6, 19, 31, .8); box-shadow: 0 18px 44px rgba(0, 5, 12, .32); }
+      .habitat__overlay p { font-size: 13px; }
+      .chain__board { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+      .chain__board::before { content: ""; position: absolute; left: 10%; right: 10%; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, rgba(169, 221, 242, .22) 16%, rgba(169, 221, 242, .22) 84%, transparent); z-index: 0; }
+      .act__layout { grid-template-columns: 1.12fr .88fr; gap: 22px; }
+      .act__meter { position: sticky; top: 96px; }
+    }
+
+    @media (max-width: 899px) {
+      .site-nav { display: none; }
+      .hero__moon { top: 2%; right: -18%; opacity: .42; }
+      .hero__aurora { width: 130vw; height: 52vh; left: -35%; }
+      .hero__aurora--two { width: 120vw; left: 10%; }
+      .hero__ridge { height: clamp(190px, 32vh, 300px); }
+      .hero__inner { padding-top: 2vh; }
+      .owl-stage { width: min(66vw, 270px); }
+      .hotspot__label { display: none; }
+      .hotspot.is-active .hotspot__label { display: block; }
+    }
+
+    @media (min-width: 1100px) {
+      .hunt__text { min-height: 5.4em; }
+    }
+
+    @media (max-width: 759px) {
+      .hero { padding: 88px var(--gutter) 92px; }
+      .hero__inner { gap: 6px; }
+      .hero__eyebrow { margin-bottom: 14px; }
+      .hero__title { font-size: clamp(5rem, 23vw, 6.6rem); }
+      .hero__title-en { margin-top: 12px; }
+      .hero__latin { margin-top: 5px; }
+      .hero__lead { margin-top: 16px; font-size: 13px; line-height: 1.85; }
+      .hero__actions { margin-top: 20px; }
+      .hero__hint { margin-top: 10px; }
+      .owl-stage { width: min(60vw, 232px); }
+      .scroll-cue { display: none; }
+      .hero__glow, .hero__aurora { animation: none; }
+      .hero__aurora { opacity: .7; }
+      .look, .habitat, .act { border-radius: 28px 28px 0 0; }
+      .habitat__scenes { height: 290px; }
+      .hunt__scene { height: 338px; }
+      .pop-axis { font-size: 24px; }
+      .hunt__owl { width: 46%; right: 2%; }
+      .hunt__hud { padding: 22px 20px; }
+      .hunt__text { min-height: 7.4em; }
+      .chain-node { padding: 20px 18px; }
+      .chain-node__top { margin-bottom: 18px; }
+      .act__meter { padding: 26px 20px; }
+      .footer__bottom { gap: 12px; }
+    }
+
+    @media (max-width: 380px) {
+      .hero__title { font-size: 4.8rem; }
+      .hero__actions .btn { min-width: 134px; padding-inline: 20px; }
+      .brand__en { display: none; }
+      .header-cta { padding: 8px 12px; }
+    }
+
+    /* 低性能设备：减少动画与粒子 */
+    .low-power .hero__aurora { animation: none; }
+    .low-power .hero__stars { opacity: .55; }
+    .low-power .owl-stage__aura { opacity: .6; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+      }
+      .js .reveal, .js .hero-reveal, .js .hero__char, .js .scroll-cue { opacity: 1 !important; transform: none !important; }
+      .js .pop-line { stroke-dashoffset: 0 !important; }
+      .js .pop-point { opacity: 1 !important; }
+      .burst-bit { display: none !important; }
+      .owl-stage:hover, .owl-stage:active { transform: none !important; }
+      .hunt__owl { transition: none !important; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <!-- 顶部导航 -->
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#top" aria-label="雪鸮观察档案 首页">
+      <svg class="brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 2.5 36 11.5v17L20 37.5 4 28.5v-17L20 2.5Z" stroke="currentColor" stroke-width="1.1"/>
+        <circle cx="14.5" cy="19" r="4" stroke="#F2B34C" stroke-width="1.4"/>
+        <circle cx="25.5" cy="19" r="4" stroke="#F2B34C" stroke-width="1.4"/>
+        <path d="M20 22 17.6 27.2h4.8Z" fill="#F2B34C"/>
+      </svg>
+      <span class="brand__text">
+        <span class="brand__cn">雪鸮观察档案</span>
+        <span class="brand__en">SNOWY OWL FIELD NOTES</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#look">外貌</a>
+      <a href="#habitat">栖居</a>
+      <a href="#habits">习性</a>
+      <a href="#decline">现状</a>
+      <a href="#act">守护</a>
+    </nav>
+    <a class="header-cta" href="#act"><span class="dot" aria-hidden="true"></span>守护雪鸮</a>
+  </header>
+
+  <main id="main">
+    <!-- ================= 首屏 ================= -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero__bg" aria-hidden="true">
+        <div class="hero__moon"></div>
+        <div class="hero__aurora"></div>
+        <div class="hero__aurora hero__aurora--two"></div>
+        <div class="hero__stars"></div>
+        <div class="hero__ridge">
+          <svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1B4A68"/>
+                <stop offset=".5" stop-color="#12344D"/>
+                <stop offset="1" stop-color="#0A1F33"/>
+              </linearGradient>
+              <linearGradient id="ridgeNear" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0B2236"/>
+                <stop offset="1" stop-color="#04101A"/>
+              </linearGradient>
+              <linearGradient id="ridgeSnow" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#F2FAFF" stop-opacity=".6"/>
+                <stop offset="1" stop-color="#A9DDF2" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#ridgeFar)" d="M0 330 90 296 164 316 248 252 318 286 404 208 470 252 548 198 620 264 696 236 770 298 846 256 920 310 996 270 1070 322 1148 246 1218 288 1290 260 1362 296 1440 270V520H0Z"/>
+            <path fill="#DDF4FF" fill-opacity=".06" d="M548 198 620 264 566 250ZM1148 246 1070 322 1116 290ZM404 208 470 252 426 246ZM920 310 996 270 962 326Z"/>
+            <path stroke="url(#ridgeSnow)" stroke-width="1.4" d="M90 296 164 316 248 252 318 286 404 208 470 252 548 198M696 236 770 298 846 256 920 310M1070 322 1148 246 1218 288 1290 260 1362 296"/>
+            <path fill="url(#ridgeNear)" d="M0 404 86 380 160 396 240 354 314 384 388 342 468 390 544 368 622 412 700 378 778 420 854 386 934 424 1012 376 1090 408 1168 358 1244 392 1322 372 1388 398 1440 382V520H0Z"/>
+            <path stroke="#DDF4FF" stroke-opacity=".16" stroke-width="1.2" d="M86 380 160 396 240 354 314 384 388 342 468 390M544 368 622 412 700 378M778 420 854 386 934 424 1012 376M1090 408 1168 358 1244 392 1322 372"/>
+          </svg>
+        </div>
+        <div class="hero__shade"></div>
+      </div>
+
+      <div class="hero__inner">
+        <div class="hero__copy">
+          <p class="eyebrow hero__eyebrow hero-reveal" style="--d:.05s">ARCTIC FIELD NOTES · NO. 01</p>
+          <h1 class="hero__title" id="hero-title" aria-label="雪鸮">
+            <span class="hero__char-mask" aria-hidden="true"><span class="hero__char" style="--i:0">雪</span></span>
+            <span class="hero__char-mask" aria-hidden="true"><span class="hero__char" style="--i:1">鸮</span></span>
+          </h1>
+          <p class="hero__title-en hero-reveal" style="--d:.56s">SNOWY OWL</p>
+          <p class="hero__latin hero-reveal" style="--d:.64s">Bubo scandiacus</p>
+          <p class="hero__lead hero-reveal" style="--d:.74s">北极雪原上的白色幽灵，<br>也是气候变暖最安静的见证者。</p>
+          <div class="hero__actions hero-reveal" style="--d:.88s">
+            <a class="btn btn--primary" href="#look">
+              <span>开始观察</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v13M4.5 10.5 10 16l5.5-5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <button class="btn btn--ghost" type="button" id="wakeOwl">
+              <span>唤醒雪鸮</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.6 11.7 8.3 17.4 10 11.7 11.7 10 17.4 8.3 11.7 2.6 10 8.3 8.3Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.3" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <p class="hero__hint hero-reveal" style="--d:1.02s"><b>FIELD NOTE</b> 6 个章节 · 约 6 分钟 · 多处可点击互动</p>
+        </div>
+
+        <div class="hero__visual hero-reveal" style="--d:.34s">
+          <button class="owl-stage" id="owlStage" type="button" aria-label="点击雪鸮，触发互动">
+            <span class="owl-stage__aura" aria-hidden="true"></span>
+            <svg class="owl-svg" id="heroOwl" viewBox="0 0 600 740" fill="none" aria-hidden="true" focusable="false">
+              <defs>
+                <radialGradient id="heroBody" cx=".48" cy=".24" r=".86">
+                  <stop offset="0" stop-color="#FFFFFF"/>
+                  <stop offset=".35" stop-color="#F4FBFF"/>
+                  <stop offset=".68" stop-color="#D7EEF9"/>
+                  <stop offset=".9" stop-color="#A8CCE0"/>
+                  <stop offset="1" stop-color="#7DA8C1"/>
+                </radialGradient>
+                <linearGradient id="heroWing" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#FFFFFF"/>
+                  <stop offset=".45" stop-color="#E4F4FC"/>
+                  <stop offset=".8" stop-color="#B7D8EA"/>
+                  <stop offset="1" stop-color="#8DB6CE"/>
+                </linearGradient>
+                <radialGradient id="heroIris" cx=".4" cy=".34" r=".72">
+                  <stop offset="0" stop-color="#FFF0B0"/>
+                  <stop offset=".42" stop-color="#F6C15B"/>
+                  <stop offset=".8" stop-color="#D9892B"/>
+                  <stop offset="1" stop-color="#8E4A14"/>
+                </radialGradient>
+                <radialGradient id="heroEyeGlow" cx=".5" cy=".5" r=".5">
+                  <stop offset="0" stop-color="#FFD37A" stop-opacity=".55"/>
+                  <stop offset=".55" stop-color="#F2B34C" stop-opacity=".16"/>
+                  <stop offset="1" stop-color="#F2B34C" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="heroIce" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#EAF8FE"/>
+                  <stop offset=".55" stop-color="#B8D9EA"/>
+                  <stop offset="1" stop-color="#7FA8C0"/>
+                </linearGradient>
+              </defs>
+
+              <ellipse class="owl-ground-shadow" cx="300" cy="694" rx="205" ry="26" fill="#020A14" opacity=".55"/>
+
+              <!-- 尾羽 -->
+              <path d="M250 548 C242 610 250 670 300 704 C350 670 358 610 350 548Z" fill="url(#heroWing)"/>
+              <path d="M266 588 C290 600 310 600 334 588M260 620 C288 632 312 632 340 620M266 650 C290 662 310 662 334 650" stroke="#5F8BA5" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
+
+              <!-- 折叠的翅膀 -->
+              <g class="owl-wing owl-wing--left">
+                <path d="M186 318 C140 378 122 462 142 548 C160 572 204 574 238 548 C224 476 226 392 246 334Z" fill="url(#heroWing)"/>
+                <path d="M154 424 C170 442 198 448 224 438M146 470 C166 490 198 496 228 484M148 516 C170 536 200 540 230 528M154 554 C174 568 200 568 224 554" stroke="#4E7C96" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M186 318 C160 352 146 394 140 438" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="owl-wing owl-wing--right">
+                <path d="M414 318 C460 378 478 462 458 548 C440 572 396 574 362 548 C376 476 374 392 354 334Z" fill="url(#heroWing)"/>
+                <path d="M446 424 C430 442 402 448 376 438M454 470 C434 490 402 496 372 484M452 516 C430 536 400 540 370 528M446 554 C426 568 400 568 376 554" stroke="#4E7C96" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M414 318 C440 352 454 394 460 438" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+              </g>
+
+              <!-- 身体 -->
+              <path d="M300 296 C220 296 174 368 164 470 C156 552 212 622 300 642 C388 622 444 552 436 470 C426 368 380 296 300 296Z" fill="url(#heroBody)"/>
+              <path d="M188 430 C198 470 200 512 190 550M412 430 C402 470 400 512 410 550" stroke="#436B84" stroke-opacity=".26" stroke-width="4" stroke-linecap="round"/>
+              <g stroke="#5F8DA7" stroke-opacity=".38" stroke-width="2.4" stroke-linecap="round">
+                <path d="M254 390 q10 11 20 0M276 390 q10 11 20 0M298 390 q10 11 20 0M320 390 q10 11 20 0"/>
+                <path d="M238 420 q10 11 20 0M262 420 q10 11 20 0M286 420 q10 11 20 0M310 420 q10 11 20 0M334 420 q10 11 20 0"/>
+                <path d="M250 450 q10 11 20 0M274 450 q10 11 20 0M298 450 q10 11 20 0M322 450 q10 11 20 0"/>
+                <path d="M236 480 q10 11 20 0M260 480 q10 11 20 0M284 480 q10 11 20 0M308 480 q10 11 20 0M332 480 q10 11 20 0"/>
+                <path d="M250 510 q10 11 20 0M274 510 q10 11 20 0M298 510 q10 11 20 0M322 510 q10 11 20 0"/>
+                <path d="M264 540 q10 11 20 0M288 540 q10 11 20 0M312 540 q10 11 20 0"/>
+                <path d="M254 568 q10 11 20 0M278 568 q10 11 20 0M302 568 q10 11 20 0M326 568 q10 11 20 0"/>
+              </g>
+
+              <!-- 头部 -->
+              <g class="owl-head">
+                <g transform="translate(300 242) scale(.84) translate(-300 -242)">
+                <ellipse cx="300" cy="206" rx="138" ry="122" fill="url(#heroBody)"/>
+                <path d="M250 118 q10 12 20 0M275 108 q10 12 20 0M300 104 q10 12 20 0M325 108 q10 12 20 0M350 118 q10 12 20 0" stroke="#6E9CB5" stroke-opacity=".25" stroke-width="2.4" stroke-linecap="round"/>
+                <ellipse cx="242" cy="216" rx="68" ry="74" fill="#F8FDFF" opacity=".96"/>
+                <ellipse cx="358" cy="216" rx="68" ry="74" fill="#F8FDFF" opacity=".96"/>
+                <circle cx="242" cy="214" r="42" stroke="#CFE6F2" stroke-width="4" opacity=".72"/>
+                <circle cx="358" cy="214" r="42" stroke="#CFE6F2" stroke-width="4" opacity=".72"/>
+                <path d="M192 180 C218 162 266 164 290 190M408 180 C382 162 334 164 310 190" stroke="#C4E1EF" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+                <path d="M212 178 C230 170 252 172 268 184M388 178 C370 170 348 172 332 184" stroke="#5A849D" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+
+                <circle class="owl-eye-glow" cx="242" cy="214" r="54" fill="url(#heroEyeGlow)"/>
+                <circle class="owl-eye-glow" cx="358" cy="214" r="54" fill="url(#heroEyeGlow)"/>
+                <g class="owl-eye">
+                  <circle cx="242" cy="214" r="31" fill="#0A1722" opacity=".18"/>
+                  <circle cx="242" cy="214" r="24" fill="url(#heroIris)"/>
+                  <circle cx="242" cy="214" r="12" fill="#071018"/>
+                  <circle cx="236" cy="206" r="4.6" fill="#FFFFFF"/>
+                  <circle cx="249" cy="221" r="2" fill="#FFFFFF" opacity=".62"/>
+                  <circle cx="242" cy="214" r="29" stroke="#142936" stroke-opacity=".65" stroke-width="2.2"/>
+                  <circle class="owl-eye-ring" cx="242" cy="214" r="32" stroke="#FFD37A" stroke-width="2"/>
+                </g>
+                <g class="owl-eye">
+                  <circle cx="358" cy="214" r="31" fill="#0A1722" opacity=".18"/>
+                  <circle cx="358" cy="214" r="24" fill="url(#heroIris)"/>
+                  <circle cx="358" cy="214" r="12" fill="#071018"/>
+                  <circle cx="352" cy="206" r="4.6" fill="#FFFFFF"/>
+                  <circle cx="365" cy="221" r="2" fill="#FFFFFF" opacity=".62"/>
+                  <circle cx="358" cy="214" r="29" stroke="#142936" stroke-opacity=".65" stroke-width="2.2"/>
+                  <circle class="owl-eye-ring" cx="358" cy="214" r="32" stroke="#FFD37A" stroke-width="2"/>
+                </g>
+
+                <!-- 上眼睑与面盘暗纹，让眼神更锐利 -->
+                <path d="M218 207 C230 190 256 190 267 204 C255 197 234 197 222 210Z" fill="#F8FDFF"/>
+                <path d="M382 207 C370 190 344 190 333 204 C345 197 366 197 378 210Z" fill="#F8FDFF"/>
+                <path d="M220 208 C232 195 255 195 266 204M380 208 C368 195 345 195 334 204" stroke="#4E7C96" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M184 246 C196 268 214 284 236 294M416 246 C404 268 386 284 364 294" stroke="#5F8DA7" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
+
+                <g class="owl-beak">
+                  <path d="M300 230 C290 242 287 256 300 276 C313 256 310 242 300 230Z" fill="#0F1B25"/>
+                  <path d="M300 238 C296 248 296 257 300 265" stroke="#5C788A" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+                </g>
+                <path d="M280 264 q8 6 14 2M320 264 q-8 6 -14 2" stroke="#B9D9E9" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+                </g>
+              </g>
+
+              <!-- 覆羽的脚与爪 -->
+              <g class="owl-feet">
+                <path d="M232 616 C228 642 222 660 212 674" stroke="#E9F7FE" stroke-width="20" stroke-linecap="round"/>
+                <path d="M248 618 C248 646 250 664 252 678" stroke="#D7EEF9" stroke-width="18" stroke-linecap="round"/>
+                <path d="M368 616 C372 642 378 660 388 674" stroke="#E9F7FE" stroke-width="20" stroke-linecap="round"/>
+                <path d="M352 618 C352 646 350 664 348 678" stroke="#D7EEF9" stroke-width="18" stroke-linecap="round"/>
+                <path d="M212 674 C206 682 198 686 190 686M252 678 C254 688 260 694 268 696M388 674 C394 682 402 686 410 686M348 678 C346 688 340 694 332 696" stroke="#1A2935" stroke-width="4" stroke-linecap="round"/>
+              </g>
+
+              <!-- 雪地冰台 -->
+              <path d="M62 694 C118 666 178 676 232 692 C282 706 334 684 388 686 C448 688 508 668 558 694 L568 740 H32Z" fill="url(#heroIce)"/>
+              <path d="M62 694 C118 676 178 684 232 698 C282 712 334 692 388 694 C448 696 508 678 558 694" stroke="#F6FDFF" stroke-opacity=".7" stroke-width="2"/>
+              <path d="M150 706 190 720M390 704 430 722M470 700 500 712" stroke="#6F9AB4" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="owl-call" id="owlCall" aria-live="polite">“hoo-hoo” 雪原的回声</span>
+            <span class="owl-prompt" aria-hidden="true">TAP THE OWL</span>
+          </button>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#look" aria-label="向下滚动至雪鸮外貌">
+        <span class="scroll-cue__text">SCROLL</span>
+        <span class="scroll-cue__line"></span>
+      </a>
+    </section>
+
+    <!-- ================= 01 外貌 ================= -->
+    <section class="section look" id="look" aria-labelledby="look-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">01</span>
+          <span class="eyebrow">外貌 / Appearance</span>
+        </div>
+        <div class="look__head">
+          <h2 class="display reveal" id="look-title">雪原上的<em>白色幽灵</em>。</h2>
+          <p class="body-copy reveal" style="--delay:100ms">雪鸮是北极苔原上最大的猫头鹰之一。没有耳簇、通体雪白、眼睛金黄——它把“隐身”写进了每一片羽毛。</p>
+        </div>
+
+        <div class="look__grid">
+          <div class="anatomy__stage reveal" id="anatomyStage" data-active="eyes" style="--delay:80ms">
+            <div class="anatomy__plate">SPECIMEN PLATE · 01<span>Bubo scandiacus</span></div>
+            <div class="anatomy__canvas">
+              <div class="anatomy__owl" id="anatomyOwl" aria-hidden="true"></div>
+
+              <button class="hotspot is-active" type="button" data-part="eyes" style="--x:41.7%;--y:29.5%" aria-label="查看眼睛" aria-pressed="true"><span class="hotspot__label">眼睛</span></button>
+              <button class="hotspot" type="button" data-part="eyes" style="--x:58.3%;--y:29.5%" aria-label="查看眼睛" aria-pressed="false"><span class="hotspot__label">眼睛</span></button>
+              <button class="hotspot" type="button" data-part="beak" style="--x:50%;--y:33.5%" aria-label="查看喙" aria-pressed="false"><span class="hotspot__label">喙</span></button>
+              <button class="hotspot" type="button" data-part="plumage" style="--x:50%;--y:58%" aria-label="查看羽毛" aria-pressed="false"><span class="hotspot__label">羽毛</span></button>
+              <button class="hotspot" type="button" data-part="wings" style="--x:72%;--y:56%" aria-label="查看翅膀" aria-pressed="false"><span class="hotspot__label">翅膀</span></button>
+              <button class="hotspot" type="button" data-part="feet" style="--x:50%;--y:88%" aria-label="查看脚爪" aria-pressed="false"><span class="hotspot__label">脚爪</span></button>
+            </div>
+          </div>
+
+          <div class="part-info reveal" id="partInfo" style="--delay:160ms">
+            <div class="part-info__eyebrow" id="partEyebrow">FEATURE 01 / 05</div>
+            <div class="part-info__body">
+              <h3 id="partTitle">眼睛<span>EYES</span></h3>
+              <p id="partText">虹膜呈明亮的黄色，眼球固定在眼眶中，不能转动。雪鸮通过转动头部来改变视线，最大可旋转约 270°；朝前的双眼也让它拥有出色的立体视觉。</p>
+              <div class="part-info__meta" id="partMeta"><span>黄色虹膜</span><span>头部可转约 270°</span><span>双眼朝前</span></div>
+            </div>
+            <div class="part-tabs" id="partTabs" role="group" aria-label="选择雪鸮的身体特征">
+              <button class="part-tab is-active" type="button" data-part="eyes">眼睛</button>
+              <button class="part-tab" type="button" data-part="beak">喙</button>
+              <button class="part-tab" type="button" data-part="plumage">羽毛</button>
+              <button class="part-tab" type="button" data-part="wings">翅膀</button>
+              <button class="part-tab" type="button" data-part="feet">脚爪</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row reveal" style="--delay:120ms">
+          <div class="fact-stat">
+            <div class="fact-stat__value">52–71<small>cm</small></div>
+            <div class="fact-stat__label">体长 / BODY LENGTH</div>
+            <div class="fact-stat__note">成年个体常见范围</div>
+          </div>
+          <div class="fact-stat">
+            <div class="fact-stat__value">125–150<small>cm</small></div>
+            <div class="fact-stat__label">翼展 / WINGSPAN</div>
+            <div class="fact-stat__note">宽大的翅膀适合贴地滑翔</div>
+          </div>
+          <div class="fact-stat">
+            <div class="fact-stat__value">1.6–3<small>kg</small></div>
+            <div class="fact-stat__label">体重 / WEIGHT</div>
+            <div class="fact-stat__note">雌鸟通常比雄鸟更大、更重</div>
+          </div>
+          <div class="fact-stat">
+            <div class="fact-stat__value">≈10<small>年</small></div>
+            <div class="fact-stat__label">野外寿命 / WILD LIFESPAN</div>
+            <div class="fact-stat__note">人工饲养条件下可活得更久</div>
+          </div>
+        </div>
+        <p class="look__hint reveal">* 点击图中的金色圆点，查看雪鸮的身体密码。体长、翼展与体重为成年个体常见范围。</p>
+      </div>
+    </section>
+
+    <!-- ================= 02 栖居 ================= -->
+    <section class="section habitat" id="habitat" aria-labelledby="habitat-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">02</span>
+          <span class="eyebrow">栖居 / Habitat</span>
+        </div>
+        <div class="habitat__head">
+          <h2 class="display reveal" id="habitat-title">世界尽头，<em>没有一棵树。</em></h2>
+          <p class="body-copy reveal" style="--delay:100ms">雪鸮不生活在“冰箱”里。它们选择一个地方，只因为那里有足够的空间、猎物和更少的干扰。</p>
+        </div>
+
+        <div class="hab-tabs reveal" role="group" aria-label="选择雪鸮的栖息环境">
+          <button class="hab-tab is-active" type="button" data-habitat="tundra"><span>01</span>苔原高地</button>
+          <button class="hab-tab" type="button" data-habitat="coast"><span>02</span>海岸岩地</button>
+          <button class="hab-tab" type="button" data-habitat="ice"><span>03</span>海冰边缘</button>
+        </div>
+
+        <div class="habitat__stage reveal" id="habitatStage" data-habitat="tundra">
+          <div class="habitat__scenes">
+            <!-- 苔原高地 -->
+            <div class="hab-scene is-active" data-scene="tundra">
+              <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="tunSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#081A2B"/><stop offset=".55" stop-color="#153C55"/><stop offset="1" stop-color="#2C6074"/>
+                  </linearGradient>
+                  <radialGradient id="tunSun" cx=".5" cy=".5" r=".5">
+                    <stop offset="0" stop-color="#FFE2A2" stop-opacity=".8"/><stop offset=".4" stop-color="#F2B34C" stop-opacity=".24"/><stop offset="1" stop-color="#F2B34C" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="tunFar" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#2A536C"/><stop offset="1" stop-color="#12344D"/>
+                  </linearGradient>
+                  <linearGradient id="tunSnow" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#EAF7FD"/><stop offset=".55" stop-color="#B7D9EA"/><stop offset="1" stop-color="#709CB7"/>
+                  </linearGradient>
+                </defs>
+                <rect width="1000" height="560" fill="url(#tunSky)"/>
+                <circle cx="758" cy="146" r="150" fill="url(#tunSun)"/>
+                <circle cx="758" cy="146" r="38" fill="#FFE3A6" opacity=".82"/>
+                <path d="M0 312 112 270 198 292 286 236 356 270 448 214 520 262 610 230 690 282 780 244 870 286 950 250 1000 268V560H0Z" fill="url(#tunFar)" opacity=".86"/>
+                <path d="M448 214 520 262 470 252ZM870 286 780 244 820 300Z" fill="#DDF4FF" fill-opacity=".1"/>
+                <path d="M0 388 C118 344 206 360 292 378 C388 398 470 348 566 350 C664 352 734 388 826 370 C900 356 956 352 1000 362V560H0Z" fill="url(#tunSnow)"/>
+                <path d="M0 452 C130 420 238 436 340 450 C450 466 542 426 654 430 C762 434 866 462 1000 438V560H0Z" fill="#EAF7FD" opacity=".55"/>
+                <path d="M120 386 C176 378 220 382 260 392M604 356 C666 352 712 360 752 372M830 372 C878 364 924 366 962 374" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="2"/>
+                <g fill="#0B2236" opacity=".65">
+                  <path d="M182 392 194 368 206 392Z"/><path d="M206 396 216 378 226 396Z"/><path d="M706 398 718 374 730 398Z"/><path d="M736 400 744 384 752 400Z"/>
+                </g>
+                <g fill="#1A3C50" opacity=".7">
+                  <path d="M316 412 324 398 332 412Z"/><path d="M348 414 354 402 360 414Z"/><path d="M852 414 862 396 872 414Z"/>
+                </g>
+                <path d="M260 456 C330 442 390 446 440 458M560 470 C630 456 700 460 760 472" stroke="#7DA8C0" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <!-- 海岸岩地 -->
+            <div class="hab-scene" data-scene="coast">
+              <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="coaSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#071A2B"/><stop offset=".52" stop-color="#133B52"/><stop offset="1" stop-color="#24556B"/>
+                  </linearGradient>
+                  <linearGradient id="coaSea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#123A50"/><stop offset="1" stop-color="#06131F"/>
+                  </linearGradient>
+                  <linearGradient id="coaCliff" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#244B62"/><stop offset=".55" stop-color="#0F2B40"/><stop offset="1" stop-color="#06131F"/>
+                  </linearGradient>
+                  <linearGradient id="coaSnow" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#F2FAFF"/><stop offset="1" stop-color="#A9DDF2" stop-opacity=".2"/>
+                  </linearGradient>
+                </defs>
+                <rect width="1000" height="560" fill="url(#coaSky)"/>
+                <path d="M0 150 C160 86 320 180 470 120 C610 64 760 150 1000 84V0H0Z" fill="#6FE3C1" fill-opacity=".07"/>
+                <circle cx="196" cy="128" r="34" fill="#DDF4FF" opacity=".7"/>
+                <rect y="322" width="1000" height="238" fill="url(#coaSea)"/>
+                <path d="M0 322 C150 314 260 330 400 322 C540 314 680 332 840 320 C920 314 970 320 1000 318V560H0Z" fill="#0B2236"/>
+                <path d="M560 560 C574 480 590 410 632 360 C668 318 728 296 790 282 C856 266 920 268 1000 250V560Z" fill="url(#coaCliff)"/>
+                <path d="M632 360 C690 334 748 318 820 302 C878 290 940 286 1000 268V312 C920 322 848 332 790 350 C734 366 682 388 640 412Z" fill="url(#coaSnow)" opacity=".8"/>
+                <path d="M700 302 C742 286 790 278 838 272 C896 264 946 256 1000 240V264 C942 276 886 284 836 292 C788 300 744 312 706 326Z" fill="#0B2236"/>
+                <path d="M760 388 C792 368 832 358 872 352M820 438 C850 414 890 402 930 396" stroke="#DDF4FF" stroke-opacity=".24" stroke-width="2" stroke-linecap="round"/>
+                <g fill="#F2FAFF" opacity=".7">
+                  <circle cx="710" cy="286" r="3"/><circle cx="746" cy="276" r="2.4"/><circle cx="782" cy="272" r="3"/><circle cx="838" cy="268" r="2.5"/><circle cx="890" cy="266" r="2.6"/>
+                </g>
+                <path d="M0 420 C120 404 220 416 300 430 C380 444 460 432 530 442" stroke="#A9DDF2" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>
+                <path d="M60 486 C150 474 240 482 320 494M360 506 C430 496 500 500 560 510" stroke="#A9DDF2" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <!-- 海冰边缘 -->
+            <div class="hab-scene" data-scene="ice">
+              <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="iceSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#06131F"/><stop offset=".55" stop-color="#0F3048"/><stop offset="1" stop-color="#285B70"/>
+                  </linearGradient>
+                  <linearGradient id="iceWater" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#0B2A3D"/><stop offset="1" stop-color="#04101A"/>
+                  </linearGradient>
+                  <linearGradient id="iceFloe" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#D7EEF9"/><stop offset="1" stop-color="#8FB8D0"/>
+                  </linearGradient>
+                  <radialGradient id="iceGlow" cx=".5" cy=".5" r=".5">
+                    <stop offset="0" stop-color="#A9DDF2" stop-opacity=".35"/><stop offset="1" stop-color="#A9DDF2" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="1000" height="560" fill="url(#iceSky)"/>
+                <circle cx="780" cy="124" r="130" fill="url(#iceGlow)"/>
+                <circle cx="780" cy="124" r="36" fill="#EAF8FE" opacity=".85"/>
+                <path d="M0 292 C160 276 310 298 460 288 C610 278 780 296 1000 278V560H0Z" fill="url(#iceWater)"/>
+                <path d="M0 302 C160 290 320 306 470 298 C630 290 800 304 1000 292" stroke="#A9DDF2" stroke-opacity=".3" stroke-width="2"/>
+                <path d="M0 378 120 350 220 366 320 338 420 360 540 332 660 362 780 342 900 368 1000 350V420L900 436 780 414 660 438 540 410 420 438 320 414 220 444 120 422 0 448Z" fill="url(#iceFloe)" opacity=".92"/>
+                <path d="M0 448 120 422 220 444 320 414 420 438 540 410 660 438 780 414 900 436 1000 420V560H0Z" fill="#B7D9EA" opacity=".5"/>
+                <path d="M120 350 160 420 120 422ZM540 332 600 410 540 410ZM900 368 960 436 900 436Z" fill="#F2FAFF" opacity=".6"/>
+                <path d="M60 492 180 470 300 488 420 462 560 490 690 466 820 492 1000 468V560H0Z" fill="#D7EEF9" opacity=".72"/>
+                <path d="M200 500 330 486 470 498 600 484 740 502" stroke="#7FA8C0" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+                <path d="M420 438 448 492 420 510ZM780 414 812 476 780 492Z" fill="#6F9AB4" opacity=".45"/>
+              </svg>
+            </div>
+            <div class="habitat__shade"></div>
+          </div>
+
+          <div class="habitat__overlay" id="habOverlay">
+            <p class="eyebrow" id="habEn">TUNDRA / 苔原高地</p>
+            <h3 id="habTitle">开阔、无树，视野就是安全</h3>
+            <p id="habText">雪鸮主要在北极苔原繁殖，偏爱地势略高、视野开阔的地面。它们不筑精致的巢，只在雪地或苔藓上刨出一个浅坑，产下 3–11 枚卵。</p>
+            <ul class="hab-facts" id="habFacts">
+              <li>地面浅坑筑巢，视野开阔</li>
+              <li>繁殖季与旅鼠数量紧密相关</li>
+              <li>雌鸟孵卵，雄鸟负责送食</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 习性 ================= -->
+    <section class="section habits" id="habits" aria-labelledby="habits-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">03</span>
+          <span class="eyebrow">习性 / Behavior</span>
+        </div>
+        <div class="habits__head">
+          <h2 class="display" id="habits-title"><span class="reveal">雪原猎手，</span><em class="reveal" style="--delay:80ms">安静得惊人。</em></h2>
+          <p class="body-copy reveal" style="--delay:120ms">雪鸮并不总是在夜间活动。在北极漫长的白昼里，它靠耐心、听觉和几乎无声的飞行，成为苔原上高效的猎手。</p>
+        </div>
+
+        <div class="hunt reveal" id="huntStage" data-step="0">
+          <div class="hunt__scene" id="huntScene" role="button" tabindex="0" aria-label="点击画面，进入下一步捕猎演示">
+            <div class="hunt__moon" aria-hidden="true"></div>
+            <div class="hunt__ground" aria-hidden="true">
+              <svg viewBox="0 0 800 300" preserveAspectRatio="none" fill="none">
+                <path d="M0 120 C110 82 198 102 286 116 C390 132 466 88 574 96 C660 102 724 132 800 112V300H0Z" fill="#A9DDF2" opacity=".18"/>
+                <path d="M0 190 C130 156 238 172 340 184 C456 198 556 158 668 166 C742 172 778 184 800 180V300H0Z" fill="#DDF4FF" opacity=".14"/>
+                <path d="M0 240 C140 216 250 226 360 238 C490 252 620 224 800 242V300H0Z" fill="#F2FAFF" opacity=".1"/>
+              </svg>
+            </div>
+            <svg class="hunt__path" viewBox="0 0 800 470" preserveAspectRatio="none" fill="none" aria-hidden="true">
+              <path d="M548 78 C468 126 384 230 184 348" stroke="#F2B34C" stroke-opacity=".42" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M184 348 202 332M184 348 204 354" stroke="#F2B34C" stroke-opacity=".6" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <div class="hunt__perch" aria-hidden="true"></div>
+            <div class="hunt__owl" id="huntOwl" aria-hidden="true"></div>
+            <div class="hunt__flyer" aria-hidden="true">
+              <svg viewBox="0 0 320 240" fill="none">
+                <defs>
+                  <radialGradient id="flyBody" cx=".5" cy=".25" r=".85">
+                    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E4F4FC"/><stop offset="1" stop-color="#9BC3D9"/>
+                  </radialGradient>
+                  <linearGradient id="flyWing" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#D9EEF9"/><stop offset="1" stop-color="#8DB6CE"/>
+                  </linearGradient>
+                  <radialGradient id="flyIris" cx=".4" cy=".34" r=".72">
+                    <stop offset="0" stop-color="#FFF0B0"/><stop offset=".45" stop-color="#F6C15B"/><stop offset="1" stop-color="#C77A25"/>
+                  </radialGradient>
+                </defs>
+                <path d="M160 142 C150 176 152 208 160 228 C168 208 170 176 160 142Z" fill="url(#flyWing)"/>
+                <path d="M153 176 C158 184 162 184 167 176M153 198 C158 206 162 206 167 198" stroke="#4E7C96" stroke-opacity=".4" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M150 108 C118 76 74 50 14 40 C34 62 44 86 38 114 C58 106 76 112 90 126 C108 116 130 118 150 132Z" fill="url(#flyWing)"/>
+                <path d="M170 108 C202 76 246 50 306 40 C286 62 276 86 282 114 C262 106 244 112 230 126 C212 116 190 118 170 132Z" fill="url(#flyWing)"/>
+                <path d="M44 64 C58 82 66 98 68 112M72 76 C84 92 90 104 92 118M100 90 C110 102 116 110 120 122" stroke="#4E7C96" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+                <path d="M276 64 C262 82 254 98 252 112M248 76 C236 92 230 104 228 118M220 90 C210 102 204 110 200 122" stroke="#4E7C96" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+                <path d="M14 40 C30 56 40 74 42 92M306 40 C290 56 280 74 278 92" stroke="#3E6B85" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+                <path d="M160 94 C138 94 126 120 126 148 C126 182 142 206 160 220 C178 206 194 182 194 148 C194 120 182 94 160 94Z" fill="url(#flyBody)"/>
+                <g stroke="#5F8DA7" stroke-opacity=".42" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M146 138 q7 8 14 0M160 138 q7 8 14 0"/>
+                  <path d="M140 160 q7 8 14 0M154 160 q7 8 14 0M168 160 q7 8 14 0"/>
+                  <path d="M146 182 q7 8 14 0M160 182 q7 8 14 0"/>
+                </g>
+                <circle cx="160" cy="88" r="36" fill="url(#flyBody)"/>
+                <ellipse cx="143" cy="90" rx="19" ry="22" fill="#F8FDFF"/>
+                <ellipse cx="177" cy="90" rx="19" ry="22" fill="#F8FDFF"/>
+                <circle cx="143" cy="90" r="8" fill="url(#flyIris)"/>
+                <circle cx="177" cy="90" r="8" fill="url(#flyIris)"/>
+                <circle cx="143" cy="90" r="3.8" fill="#071018"/>
+                <circle cx="177" cy="90" r="3.8" fill="#071018"/>
+                <circle cx="141" cy="87" r="1.6" fill="#FFFFFF"/>
+                <circle cx="175" cy="87" r="1.6" fill="#FFFFFF"/>
+                <path d="M160 98 155 109h10Z" fill="#0F1B25"/>
+              </svg>
+            </div>
+            <div class="hunt__focus" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="hunt__lemming" id="huntLemming" aria-hidden="true">
+              <svg viewBox="0 0 120 84" fill="none">
+                <ellipse cx="64" cy="50" rx="38" ry="22" fill="#B79A78"/>
+                <path d="M28 48 C28 30 44 22 60 26 C70 28 76 38 74 50Z" fill="#C9AD89"/>
+                <circle cx="34" cy="34" r="12" fill="#C9AD89"/>
+                <circle cx="29" cy="30" r="5.5" fill="#8C6F52"/>
+                <circle cx="45" cy="43" r="3" fill="#071018"/>
+                <path d="M99 50 C114 52 116 64 108 72" stroke="#8C6F52" stroke-width="3" stroke-linecap="round"/>
+                <path d="M48 70V78M72 70V78" stroke="#6C5540" stroke-width="4" stroke-linecap="round"/>
+                <path d="M34 55 C48 62 70 64 92 56" stroke="#8C6F52" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="hunt__pellet" aria-hidden="true">
+              <span class="hunt__pellet-label">食丸 PELLET</span>
+              <svg viewBox="0 0 84 62" fill="none">
+                <ellipse cx="42" cy="34" rx="28" ry="18" fill="#353A3F"/>
+                <ellipse cx="42" cy="31" rx="24" ry="14" fill="#4A4D4F"/>
+                <path d="M28 32 36 28 40 34 48 29 56 34" stroke="#D9D2C3" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="32" cy="38" r="1.6" fill="#D9D2C3" opacity=".7"/>
+                <circle cx="52" cy="39" r="1.4" fill="#D9D2C3" opacity=".6"/>
+              </svg>
+            </div>
+            <span class="hunt__caption" aria-hidden="true">CLICK TO CONTINUE</span>
+          </div>
+
+          <div class="hunt__hud">
+            <div class="hunt__step"><span id="huntStepLabel">STEP 01 / 05</span><span>捕猎观察</span></div>
+            <div class="hunt__copy" id="huntCopy">
+              <h3 class="hunt__title" id="huntTitle">静候</h3>
+              <p class="hunt__text" id="huntText">雪鸮常停在雪堆、岩石或木桩上，凭借黄色大眼睛和灵敏听觉扫描雪面。它可以长时间保持不动，等待旅鼠探出头来。</p>
+            </div>
+            <div class="hunt__dots" id="huntDots" role="group" aria-label="捕猎步骤">
+              <button class="hunt__dot is-active" type="button" data-step="0" aria-label="第 1 步：静候"></button>
+              <button class="hunt__dot" type="button" data-step="1" aria-label="第 2 步：锁定"></button>
+              <button class="hunt__dot" type="button" data-step="2" aria-label="第 3 步：无声俯冲"></button>
+              <button class="hunt__dot" type="button" data-step="3" aria-label="第 4 步：整只吞下"></button>
+              <button class="hunt__dot" type="button" data-step="4" aria-label="第 5 步：吐出食丸"></button>
+            </div>
+            <div class="hunt__controls">
+              <button class="btn btn--primary" type="button" id="huntNext">
+                <span>下一步</span>
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="btn btn--ghost" type="button" id="huntReset"><span>回到起点</span></button>
+            </div>
+            <p class="hunt__tip">点击画面或“下一步”，完成一次雪鸮捕猎。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 04 现状 ================= -->
+    <section class="section decline" id="decline" aria-labelledby="decline-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">04</span>
+          <span class="eyebrow">现状 / Decline</span>
+        </div>
+        <div class="decline__head">
+          <h2 class="display decline__title" id="decline-title"><span class="reveal">它们正在从雪原上，</span><br><em class="reveal" style="--delay:80ms">安静地退场。</em></h2>
+          <p class="body-copy reveal" style="--delay:120ms">雪鸮的繁殖高度依赖旅鼠，而旅鼠又依赖稳定的积雪与苔原食物网。当气候开始失控，变化会沿着这条看不见的链条，一直传到食物链顶端。</p>
+        </div>
+
+        <div class="decline__stats">
+          <article class="stat-card glass stat-card--wide reveal" style="--delay:0ms">
+            <div class="stat-card__value" aria-label="下降约 64%">
+              <span>−</span><span data-count="64" data-decimals="0">64</span><span>%</span>
+            </div>
+            <div class="stat-card__label">北美种群数量变化<span>1970–2014 · PARTNERS IN FLIGHT</span></div>
+            <p class="stat-card__note">长期监测显示，北美雪鸮数量减少了约三分之二。</p>
+          </article>
+          <article class="stat-card glass stat-card--vu reveal" style="--delay:100ms">
+            <div class="stat-card__value" aria-label="IUCN 易危等级">VU</div>
+            <div class="stat-card__label">IUCN 濒危等级<span>VULNERABLE · 易危</span></div>
+            <p class="stat-card__note">2017 年起，雪鸮由“无危”被重新评估为“易危”。</p>
+          </article>
+          <article class="stat-card glass stat-card--range reveal" style="--delay:200ms">
+            <div class="stat-card__value" aria-label="全球成熟个体约 14000 至 28000 只">14,000–28,000</div>
+            <div class="stat-card__label">全球成熟个体<span>MATURE INDIVIDUALS</span></div>
+            <p class="stat-card__note">IUCN Red List 评估区间；种群趋势仍在下降。</p>
+          </article>
+        </div>
+
+        <div class="chart glass reveal" id="chart" style="--delay:120ms">
+          <div class="chart__head">
+            <h3 class="chart__title">北美雪鸮种群指数</h3>
+            <span class="chart__legend">1970 = 100</span>
+          </div>
+          <div class="chart__plot">
+            <svg viewBox="0 0 820 350" role="img" aria-label="1970 年至 2014 年北美雪鸮种群指数从 100 下降至 36 的折线图">
+              <defs>
+                <linearGradient id="popLine" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#A9DDF2"/>
+                  <stop offset=".55" stop-color="#FFD98A"/>
+                  <stop offset="1" stop-color="#F2B34C"/>
+                </linearGradient>
+                <linearGradient id="popArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#F2B34C" stop-opacity=".24"/>
+                  <stop offset="1" stop-color="#F2B34C" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g aria-hidden="true">
+                <line class="pop-grid" x1="60" y1="40" x2="780" y2="40"/>
+                <line class="pop-grid" x1="60" y1="105" x2="780" y2="105"/>
+                <line class="pop-grid" x1="60" y1="170" x2="780" y2="170"/>
+                <line class="pop-grid" x1="60" y1="235" x2="780" y2="235"/>
+                <line class="pop-grid" x1="60" y1="300" x2="780" y2="300"/>
+                <text class="pop-axis" x="44" y="44" text-anchor="end">100</text>
+                <text class="pop-axis" x="44" y="109" text-anchor="end">75</text>
+                <text class="pop-axis" x="44" y="174" text-anchor="end">50</text>
+                <text class="pop-axis" x="44" y="239" text-anchor="end">25</text>
+                <text class="pop-axis" x="44" y="304" text-anchor="end">0</text>
+                <text class="pop-axis" x="60" y="332" text-anchor="middle">1970</text>
+                <text class="pop-axis" x="224" y="332" text-anchor="middle">1980</text>
+                <text class="pop-axis" x="387" y="332" text-anchor="middle">1990</text>
+                <text class="pop-axis" x="551" y="332" text-anchor="middle">2000</text>
+                <text class="pop-axis" x="715" y="332" text-anchor="middle">2010</text>
+                <text class="pop-axis" x="780" y="332" text-anchor="middle">2014</text>
+              </g>
+              <path class="pop-area" d="M60 40 C130 46 170 54 224 61 C280 70 330 78 387 87 C450 99 500 108 551 123 C610 145 670 162 715 173 C742 183 766 200 780 206 L780 300 L60 300Z"/>
+              <path class="pop-line" d="M60 40 C130 46 170 54 224 61 C280 70 330 78 387 87 C450 99 500 108 551 123 C610 145 670 162 715 173 C742 183 766 200 780 206"/>
+
+              <g class="pop-point" data-year="1970" data-value="100" data-note="基准年 · 种群指数 100" tabindex="0" role="button" aria-label="1970 年，种群指数 100" style="--i:0">
+                <circle class="pop-hit" cx="60" cy="40" r="22"/><circle class="pop-ring" cx="60" cy="40" r="14"/><circle class="pop-dot" cx="60" cy="40" r="5.5"/>
+              </g>
+              <g class="pop-point" data-year="1980" data-value="92" data-note="较 1970 年下降约 8%" tabindex="0" role="button" aria-label="1980 年，种群指数 92" style="--i:1">
+                <circle class="pop-hit" cx="224" cy="61" r="22"/><circle class="pop-ring" cx="224" cy="61" r="14"/><circle class="pop-dot" cx="224" cy="61" r="5.5"/>
+              </g>
+              <g class="pop-point" data-year="1990" data-value="82" data-note="较 1970 年下降约 18%" tabindex="0" role="button" aria-label="1990 年，种群指数 82" style="--i:2">
+                <circle class="pop-hit" cx="387" cy="87" r="22"/><circle class="pop-ring" cx="387" cy="87" r="14"/><circle class="pop-dot" cx="387" cy="87" r="5.5"/>
+              </g>
+              <g class="pop-point" data-year="2000" data-value="68" data-note="较 1970 年下降约 32%" tabindex="0" role="button" aria-label="2000 年，种群指数 68" style="--i:3">
+                <circle class="pop-hit" cx="551" cy="123" r="22"/><circle class="pop-ring" cx="551" cy="123" r="14"/><circle class="pop-dot" cx="551" cy="123" r="5.5"/>
+              </g>
+              <g class="pop-point" data-year="2010" data-value="49" data-note="较 1970 年下降约 51%" tabindex="0" role="button" aria-label="2010 年，种群指数 49" style="--i:4">
+                <circle class="pop-hit" cx="715" cy="173" r="22"/><circle class="pop-ring" cx="715" cy="173" r="14"/><circle class="pop-dot" cx="715" cy="173" r="5.5"/>
+              </g>
+              <g class="pop-point is-active" data-year="2014" data-value="36" data-note="较 1970 年下降约 64%" tabindex="0" role="button" aria-label="2014 年，种群指数 36" style="--i:5">
+                <circle class="pop-hit" cx="780" cy="206" r="22"/><circle class="pop-ring" cx="780" cy="206" r="14"/><circle class="pop-dot" cx="780" cy="206" r="5.5"/>
+              </g>
+            </svg>
+          </div>
+          <div class="chart__readout" id="chartReadout" aria-live="polite">
+            <span class="chart__year" id="readoutYear">2014</span>
+            <div class="chart__readout-text">
+              <strong id="readoutIndex">指数 36</strong>
+              <span id="readoutNote">较 1970 年下降约 64%</span>
+            </div>
+          </div>
+          <p class="chart__hint">点击折线上的节点，查看不同年份。</p>
+          <p class="chart__note">种群指数以 1970 年为 100，依据 Partners in Flight 对北美雪鸮长期监测趋势整理；曲线为趋势示意，不是全球绝对数量。不同研究口径可能存在差异。</p>
+        </div>
+
+        <p class="decline__quote reveal">当雪鸮的数量开始下滑，<span>消失的往往不只是它自己。</span></p>
+      </div>
+    </section>
+
+    <!-- ================= 05 连锁 ================= -->
+    <section class="section chain" id="chain" aria-labelledby="chain-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">05</span>
+          <span class="eyebrow">连锁 / The Warning</span>
+        </div>
+        <div class="chain__head">
+          <h2 class="display chain__title" id="chain-title"><span class="reveal">一只鸟的减少，</span><br><em class="reveal" style="--delay:80ms">是一整张网的松动。</em></h2>
+          <p class="body-copy reveal" style="--delay:120ms">雪鸮是北极苔原食物网上的“指示物种”。它的繁殖成败，像一面镜子，照出气候变化如何沿着海冰、积雪和旅鼠，一路传到食物链顶端。</p>
+        </div>
+
+        <div class="chain__board reveal" id="chainBoard" role="group" aria-label="北极环境压力链">
+          <button class="chain-node" type="button" data-chain="0" aria-pressed="false">
+            <span class="chain-node__top">
+              <span class="chain-node__num">01 / WARMING</span>
+              <svg class="chain-node__icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 19V7a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0Z"/><path d="M16 11v11"/><circle cx="16" cy="24" r="2.2" fill="currentColor" stroke="none"/><path d="M23 8h3M24.5 6.5v3" opacity=".6"/>
+              </svg>
+            </span>
+            <h3>气候变暖</h3>
+            <p>北极变暖速度接近全球平均的近 4 倍。更暖的冬天，让苔原的积雪变得不稳定。</p>
+          </button>
+
+          <button class="chain-node" type="button" data-chain="1" aria-pressed="false">
+            <span class="chain-node__top">
+              <span class="chain-node__num">02 / SEA ICE</span>
+              <svg class="chain-node__icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z"/><path d="M16 9.5 22 13v6l-6 3.5L10 19v-6l6-3.5Z" opacity=".62"/><path d="M16 9.5v13M10 13l12 6M22 13l-12 6" opacity=".38"/>
+              </svg>
+            </span>
+            <h3>海冰退缩</h3>
+            <p>9 月北极海冰范围相对 1981–2010 年平均，以每十年约 12.2% 的速度减少，海岸与海冰边缘的栖息环境随之改变。</p>
+          </button>
+
+          <button class="chain-node" type="button" data-chain="2" aria-pressed="false">
+            <span class="chain-node__top">
+              <span class="chain-node__num">03 / LEMMING</span>
+              <svg class="chain-node__icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 20c0-6 4.5-10 10-10 4.6 0 8 3.2 8 7.6 0 4.8-3.6 8.4-9 8.4-4.4 0-9-1.8-9-6Z"/><circle cx="11.5" cy="14.5" r="3.2"/><circle cx="10.6" cy="13.8" r="1"/><path d="M25 20c2.8.4 3.4 2.8 2.2 4.6" opacity=".7"/><path d="M13 26v2.5M20 26v2.5" opacity=".6"/>
+              </svg>
+            </span>
+            <h3>旅鼠减少</h3>
+            <p>雨雪冻结形成冰壳，切断旅鼠的食物；数量峰值被打乱，依赖旅鼠的捕食者首当其冲。</p>
+          </button>
+
+          <button class="chain-node" type="button" data-chain="3" aria-pressed="false">
+            <span class="chain-node__top">
+              <span class="chain-node__num">04 / OWL</span>
+              <svg class="chain-node__icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 16c0-5.2 4.4-9 10-9s10 3.8 10 9-4.4 9-10 9-10-3.8-10-9Z"/><circle cx="12.2" cy="15.2" r="2.8"/><circle cx="19.8" cy="15.2" r="2.8"/><path d="M16 18.2 14.5 21h3Z" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <h3>雪鸮受挫</h3>
+            <p>旅鼠不足时，雪鸮可能整年不繁殖，或被迫南迁寻找食物。繁殖成功率随猎物波动。</p>
+          </button>
+        </div>
+
+        <div class="chain__actions reveal">
+          <button class="btn btn--primary" type="button" id="chainPlay">
+            <span>推倒第一张多米诺</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="chain__tip">也可以单独点击每一张卡片。</span>
+        </div>
+        <p class="chain__result" id="chainResult" aria-live="polite">海冰、旅鼠、雪鸮，被同一张食物网系在一起。<em>保护雪鸮，就是保护整片北极。</em></p>
+        <p class="chain__foot">雪鸮的减少，不只是“一种鸟变少了”，而是北极生态系统正在发出的早期警报。</p>
+      </div>
+    </section>
+
+    <!-- ================= 06 守护 ================= -->
+    <section class="section act" id="act" aria-labelledby="act-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">06</span>
+          <span class="eyebrow">守护 / Act Now</span>
+        </div>
+        <div class="act__head">
+          <h2 class="display act__title" id="act-title"><span class="reveal">给它们，</span><em class="reveal" style="--delay:80ms">留一片雪。</em></h2>
+          <p class="body-copy reveal" style="--delay:120ms">保护雪鸮，不需要惊天动地的壮举。少一点碳、少一点垃圾、少一次打扰，都是在为北极留下更多可能。</p>
+        </div>
+
+        <div class="act__layout">
+          <div class="act__list" id="actList">
+            <button class="act-item reveal" type="button" data-act="carbon" aria-pressed="false" style="--delay:0ms">
+              <span class="act-check" aria-hidden="true"></span><span class="act-item__num">01</span>
+              <span class="act-item__body"><h3>少一点碳</h3><p>节约用电、优先公共交通与低碳出行，减少化石能源消耗，从源头减缓气候变暖。</p></span>
+            </button>
+            <button class="act-item reveal" type="button" data-act="plastic" aria-pressed="false" style="--delay:70ms">
+              <span class="act-check" aria-hidden="true"></span><span class="act-item__num">02</span>
+              <span class="act-item__body"><h3>少一点塑料</h3><p>减少一次性塑料，做好回收，避免垃圾随河流与洋流进入极地食物链。</p></span>
+            </button>
+            <button class="act-item reveal" type="button" data-act="quiet" aria-pressed="false" style="--delay:140ms">
+              <span class="act-check" aria-hidden="true"></span><span class="act-item__num">03</span>
+              <span class="act-item__body"><h3>不打扰</h3><p>不追逐、不投喂、不靠近巢区；用长焦镜头观察，把安静留给野生动物。</p></span>
+            </button>
+            <button class="act-item reveal" type="button" data-act="support" aria-pressed="false" style="--delay:210ms">
+              <span class="act-check" aria-hidden="true"></span><span class="act-item__num">04</span>
+              <span class="act-item__body"><h3>支持保护</h3><p>关注并支持极地科研、栖息地保护与长期种群监测项目。</p></span>
+            </button>
+            <button class="act-item reveal" type="button" data-act="share" aria-pressed="false" style="--delay:280ms">
+              <span class="act-check" aria-hidden="true"></span><span class="act-item__num">05</span>
+              <span class="act-item__body"><h3>讲给更多人</h3><p>把雪鸮的故事分享给朋友：理解，是保护开始的地方。</p></span>
+            </button>
+          </div>
+
+          <aside class="act__meter glass reveal" id="actMeter" style="--delay:160ms">
+            <div class="act-ring">
+              <svg viewBox="0 0 140 140" aria-hidden="true">
+                <defs>
+                  <linearGradient id="actRingGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#A9DDF2"/><stop offset=".55" stop-color="#6FE3C1"/><stop offset="1" stop-color="#F2B34C"/>
+                  </linearGradient>
+                </defs>
+                <circle class="act-ring__track" cx="70" cy="70" r="56"/>
+                <circle class="act-ring__bar" id="actRingBar" cx="70" cy="70" r="56"/>
+              </svg>
+              <div class="act-ring__text"><div><span id="actCount">0/5</span><small>GUARDIAN</small></div></div>
+            </div>
+            <h3 id="actStatus">点亮你的守护清单</h3>
+            <p id="actHint">点击左侧卡片，每完成一项，雪原就多一分光。</p>
+            <button class="btn btn--primary" type="button" id="shareBtn">
+              <span>把这份守护传下去</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="act__small">进度只保存在当前页面，不会上传任何信息。</p>
+          </aside>
+        </div>
+        <p class="act__note reveal">保护雪鸮，也是在保护我们共同的气候系统。北极离我们很远，但每一次选择，都可以离它更近一点。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 页脚 ================= -->
+  <footer class="site-footer" id="sources">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__lead reveal">
+          <span class="eyebrow">FIELD NOTES / 资料与说明</span>
+          <p class="footer__title">看见雪鸮，<br><em>也看见正在变化的北极。</em></p>
+        </div>
+        <div class="footer__sources reveal" style="--delay:100ms">
+          <p class="eyebrow">SOURCES</p>
+          <p>IUCN Red List（2021）：Bubo scandiacus 评估为易危（VU）；Partners in Flight：北美雪鸮长期种群趋势；NSIDC：北极海冰范围变化；Rantanen et al.（2022）：北极变暖速率；Cornell Lab of Ornithology / Birds of the World：物种自然史。</p>
+          <p>页面中的种群曲线为趋势示意，数值经四舍五入；不同研究口径可能存在差异，具体以原始来源为准。本页仅用于科普展示。</p>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <div class="footer__brand">
+          <svg class="brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 2.5 36 11.5v17L20 37.5 4 28.5v-17L20 2.5Z" stroke="currentColor" stroke-width="1.1"/>
+            <circle cx="14.5" cy="19" r="4" stroke="#F2B34C" stroke-width="1.4"/>
+            <circle cx="25.5" cy="19" r="4" stroke="#F2B34C" stroke-width="1.4"/>
+            <path d="M20 22 17.6 27.2h4.8Z" fill="#F2B34C"/>
+          </svg>
+          <span>© 2026 雪鸮观察档案 · SNOWY OWL FIELD NOTES</span>
+        </div>
+        <nav class="footer__nav" aria-label="页脚导航">
+          <a href="#look">外貌</a><a href="#habitat">栖居</a><a href="#habits">习性</a><a href="#decline">现状</a><a href="#act">守护</a><a href="#top">回到顶端 ↑</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const root = document.documentElement;
+      const body = document.body;
+      const $ = (sel, ctx = document) => ctx.querySelector(sel);
+      const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+      const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+      let reduceMotion = motionQuery.matches;
+      const lowPower = (
+        (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+        (navigator.deviceMemory && navigator.deviceMemory <= 4)
+      );
+      if (lowPower) root.classList.add('low-power');
+
+      /* ---------- 首屏入场 ---------- */
+      let introDone = false;
+      const finishIntro = () => {
+        if (introDone) return;
+        introDone = true;
+        body.classList.add('is-loaded');
+      };
+      if (document.readyState === 'complete') setTimeout(finishIntro, 80);
+      else window.addEventListener('load', () => setTimeout(finishIntro, 80), { once: true });
+      setTimeout(finishIntro, 900);
+
+      /* ---------- 数字与滚动入场 ---------- */
+      const formatNumber = (value, decimals, comma) => {
+        let s = Number(value).toFixed(decimals);
+        if (comma) {
+          const parts = s.split('.');
+          parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+          s = parts.join('.');
+        }
+        return s;
+      };
+
+      const counters = $$('[data-count]');
+      counters.forEach((el) => {
+        const target = parseFloat(el.dataset.count);
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const comma = el.dataset.comma === 'true';
+        el.textContent = reduceMotion ? formatNumber(target, decimals, comma) : formatNumber(0, decimals, comma);
+      });
+
+      const runCounter = (el) => {
+        if (el.dataset.counted === 'true') return;
+        el.dataset.counted = 'true';
+        const target = parseFloat(el.dataset.count);
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const comma = el.dataset.comma === 'true';
+        if (reduceMotion) {
+          el.textContent = formatNumber(target, decimals, comma);
+          return;
+        }
+        const duration = 1400;
+        const start = performance.now() + 80;
+        const step = (now) => {
+          const p = clamp((now - start) / duration, 0, 1);
+          const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+          el.textContent = formatNumber(target * eased, decimals, comma);
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = formatNumber(target, decimals, comma);
+        };
+        requestAnimationFrame(step);
+      };
+
+      const revealEls = $$('.reveal');
+      const activateReveal = (el) => {
+        el.classList.add('is-visible');
+        $$('[data-count]', el).forEach((c) => setTimeout(() => runCounter(c), 140));
+      };
+      if (!('IntersectionObserver' in window)) {
+        revealEls.forEach(activateReveal);
+        counters.forEach(runCounter);
+      } else {
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            activateReveal(entry.target);
+            revealObserver.unobserve(entry.target);
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' });
+        revealEls.forEach((el) => revealObserver.observe(el));
+      }
+
+      /* ---------- 导航、进度条 ---------- */
+      const header = $('#siteHeader');
+      const progress = $('#scrollProgress');
+      let scrollPos = window.scrollY || 0;
+      const updateScrollUI = () => {
+        scrollPos = window.scrollY || window.pageYOffset || 0;
+        header.classList.toggle('is-scrolled', scrollPos > 24);
+        const max = Math.max(1, root.scrollHeight - window.innerHeight);
+        progress.style.transform = `scaleX(${clamp(scrollPos / max, 0, 1).toFixed(4)})`;
+      };
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      /* ---------- 通用：粒子迸发、提示、复制 ---------- */
+      const toast = $('#toast');
+      let toastTimer = 0;
+      const showToast = (message) => {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+      };
+
+      const burst = (container, x, y, count = 14, amberRatio = 0.35) => {
+        if (!container || reduceMotion) return;
+        const n = lowPower ? Math.max(4, Math.round(count * 0.65)) : count;
+        for (let i = 0; i < n; i++) {
+          const bit = document.createElement('i');
+          bit.className = 'burst-bit' + (Math.random() < amberRatio ? ' is-amber' : '');
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 26 + Math.random() * 64;
+          bit.style.left = (x + (Math.random() - 0.5) * 16) + 'px';
+          bit.style.top = (y + (Math.random() - 0.5) * 12) + 'px';
+          bit.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+          bit.style.setProperty('--dy', (Math.sin(angle) * dist - 22).toFixed(1) + 'px');
+          bit.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 420) + 'deg');
+          bit.style.animationDelay = (Math.random() * 0.06).toFixed(2) + 's';
+          container.appendChild(bit);
+          setTimeout(() => bit.remove(), 1100);
+        }
+      };
+
+      const copyText = async (text) => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await Promise.race([
+              navigator.clipboard.writeText(text),
+              new Promise((_, reject) => setTimeout(() => reject(new Error('clipboard timeout')), 550))
+            ]);
+            return true;
+          }
+        } catch (err) { /* 降级到 execCommand */ }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (err) { return false; }
+      };
+
+      document.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('.btn');
+        if (!btn || reduceMotion) return;
+        const r = btn.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.left = (e.clientX - r.left) + 'px';
+        ripple.style.top = (e.clientY - r.top) + 'px';
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 700);
+      }, { passive: true });
+
+      /* ---------- 雪鸮 SVG 克隆（避免重复手写） ---------- */
+      const heroOwl = $('#heroOwl');
+      const cloneOwl = (target, prefix) => {
+        if (!target || !heroOwl) return;
+        target.innerHTML = heroOwl.outerHTML
+          .replace(/id="hero/g, `id="${prefix}`)
+          .replace(/url\(#hero/g, `url(#${prefix}`);
+      };
+      cloneOwl($('#anatomyOwl'), 'anatomySvg');
+      cloneOwl($('#huntOwl'), 'huntSvg');
+
+      /* ---------- 首屏：点击雪鸮 ---------- */
+      const owlStage = $('#owlStage');
+      const owlCall = $('#owlCall');
+      const wakeOwl = $('#wakeOwl');
+      const OWL_CALLS = ['“hoo-hoo” 雪原的回声', '“hoo-hoo-hoo” 领地宣告', '“嘶——” 警戒声'];
+      let callIndex = -1;
+      const wake = (e) => {
+        if (!owlStage || !owlCall) return;
+        owlStage.classList.add('is-awake');
+        callIndex = (callIndex + 1) % OWL_CALLS.length;
+        owlCall.textContent = OWL_CALLS[callIndex];
+        owlCall.classList.remove('is-pop');
+        void owlCall.offsetWidth;
+        owlCall.classList.add('is-visible', 'is-pop');
+        const r = owlStage.getBoundingClientRect();
+        const x = e && typeof e.clientX === 'number' && e.clientX ? e.clientX - r.left : r.width * 0.5;
+        const y = e && typeof e.clientY === 'number' && e.clientY ? e.clientY - r.top : r.height * 0.36;
+        burst(owlStage, clamp(x, 30, r.width - 30), clamp(y, 30, r.height - 30), 18, 0.42);
+      };
+      if (owlStage) owlStage.addEventListener('click', wake);
+      if (wakeOwl) wakeOwl.addEventListener('click', () => wake());
+
+      /* ---------- 01 外貌：可点击解剖图 ---------- */
+      const PARTS = {
+        eyes: {
+          eyebrow: 'FEATURE 01 / 05', title: '眼睛', en: 'EYES',
+          text: '虹膜呈明亮的黄色，眼球固定在眼眶中，不能转动。雪鸮通过转动头部来改变视线，最大可旋转约 270°；朝前的双眼也让它拥有出色的立体视觉。',
+          meta: ['黄色虹膜', '头部可转约 270°', '双眼朝前']
+        },
+        beak: {
+          eyebrow: 'FEATURE 02 / 05', title: '喙', en: 'BEAK',
+          text: '黑色的钩状喙被面部羽毛部分遮住，用来撕开较大的猎物。处理小型猎物时，雪鸮往往会把它整只吞下，再由消化液慢慢分解。',
+          meta: ['黑色钩喙', '部分藏在羽毛中', '常整只吞咽']
+        },
+        plumage: {
+          eyebrow: 'FEATURE 03 / 05', title: '羽毛', en: 'PLUMAGE',
+          text: '雄鸟几乎通体雪白，雌鸟和幼鸟带有深色横斑。浓密的羽毛一直覆盖到脚趾，是抵御零下数十度严寒的天然羽绒服，也帮助它融入雪地背景。',
+          meta: ['雄性近全白', '雌鸟/幼鸟多斑纹', '足部覆羽']
+        },
+        wings: {
+          eyebrow: 'FEATURE 04 / 05', title: '翅膀', en: 'WINGS',
+          text: '翼展约 125–150 厘米。宽大的翅膀适合贴地滑翔；翼缘羽毛呈梳状，能削弱气流噪声，让雪鸮在靠近猎物时几乎无声。',
+          meta: ['翼展 125–150 cm', '梳状翼缘', '静音飞行']
+        },
+        feet: {
+          eyebrow: 'FEATURE 05 / 05', title: '脚爪', en: 'FEET',
+          text: '脚趾被羽毛包裹，黑色利爪可以牢牢抓住旅鼠或在雪地上稳住身体。它们常停在雪堆、岩石或木桩上，安静等待猎物出现。',
+          meta: ['足部覆羽', '强健利爪', '常在地面或低处停歇']
+        }
+      };
+      const PART_ORDER = ['eyes', 'beak', 'plumage', 'wings', 'feet'];
+      const anatomyStage = $('#anatomyStage');
+      const partInfo = $('#partInfo');
+      const partEyebrow = $('#partEyebrow');
+      const partTitle = $('#partTitle');
+      const partText = $('#partText');
+      const partMeta = $('#partMeta');
+      const selectPart = (key, silent = false) => {
+        const data = PARTS[key];
+        if (!data || !partInfo) return;
+        if (anatomyStage) anatomyStage.dataset.active = key;
+        partEyebrow.textContent = data.eyebrow;
+        partTitle.innerHTML = `${data.title}<span>${data.en}</span>`;
+        partText.textContent = data.text;
+        partMeta.innerHTML = data.meta.map((m) => `<span>${m}</span>`).join('');
+        $$('.hotspot, .part-tab', $('#look')).forEach((el) => {
+          const on = el.dataset.part === key;
+          el.classList.toggle('is-active', on);
+          el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (!silent) {
+          partInfo.classList.remove('is-in');
+          void partInfo.offsetWidth;
+          partInfo.classList.add('is-in');
+        }
+      };
+      $$('.hotspot, .part-tab', $('#look')).forEach((el) => {
+        el.addEventListener('click', () => selectPart(el.dataset.part));
+      });
+      selectPart('eyes', true);
+
+      /* ---------- 02 栖居：场景切换 ---------- */
+      const HABITATS = {
+        tundra: {
+          en: 'TUNDRA / 苔原高地',
+          title: '开阔、无树，视野就是安全',
+          text: '雪鸮主要在北极苔原繁殖，偏爱地势略高、视野开阔的地面。它们不筑精致的巢，只在雪地或苔藓上刨出一个浅坑，产下 3–11 枚卵。',
+          facts: ['地面浅坑筑巢，视野开阔', '繁殖季与旅鼠数量紧密相关', '雌鸟孵卵，雄鸟负责送食']
+        },
+        coast: {
+          en: 'COAST / 海岸岩地',
+          title: '岩石与海岸，是另一处落脚点',
+          text: '在部分沿海地区，雪鸮会利用岩石高地、海岸苔原或开阔地停歇与繁殖，俯瞰海岸线和海鸟群落。岩石与高地也能帮助它们避开部分地面捕食者。',
+          facts: ['岩石高地便于观察四周', '冬季常沿海岸线活动', '开阔地形有助于发现天敌']
+        },
+        ice: {
+          en: 'SEA ICE / 海冰边缘',
+          title: '冬天，它们跟着冰雪与猎物移动',
+          text: '冬季，部分雪鸮会南迁到海冰边缘、海岸线，甚至温带农田和机场。海冰范围与积雪条件的变化，会改变它们的越冬路线和食物分布。',
+          facts: ['海冰边缘是重要觅食区域', '食物短缺年份会大举南迁', '迁徙路线可跨越数千公里']
+        }
+      };
+      const habitatStage = $('#habitatStage');
+      const habOverlay = $('#habOverlay');
+      const habEn = $('#habEn');
+      const habTitle = $('#habTitle');
+      const habText = $('#habText');
+      const habFacts = $('#habFacts');
+      const selectHabitat = (key, silent = false) => {
+        const data = HABITATS[key];
+        if (!data || !habitatStage) return;
+        habitatStage.dataset.habitat = key;
+        habEn.textContent = data.en;
+        habTitle.textContent = data.title;
+        habText.textContent = data.text;
+        habFacts.innerHTML = data.facts.map((f) => `<li>${f}</li>`).join('');
+        $$('.hab-tab').forEach((tab) => {
+          const on = tab.dataset.habitat === key;
+          tab.classList.toggle('is-active', on);
+          tab.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        $$('.hab-scene', habitatStage).forEach((scene) => {
+          scene.classList.toggle('is-active', scene.dataset.scene === key);
+        });
+        if (!silent) {
+          habOverlay.classList.remove('is-in');
+          void habOverlay.offsetWidth;
+          habOverlay.classList.add('is-in');
+        }
+      };
+      $$('.hab-tab').forEach((tab) => tab.addEventListener('click', () => selectHabitat(tab.dataset.habitat)));
+      selectHabitat('tundra', true);
+
+      /* ---------- 03 习性：捕猎分步 ---------- */
+      const HUNT_STEPS = [
+        { title: '静候', text: '雪鸮常停在雪堆、岩石或木桩上，凭借黄色大眼睛和灵敏听觉扫描雪面。它可以长时间保持不动，等待旅鼠探出头来。' },
+        { title: '锁定', text: '两眼朝前，拥有良好的双眼视觉；面部羽毛像一只声音漏斗，帮助它定位雪层下细微的窸窣声。' },
+        { title: '无声俯冲', text: '宽大的翅膀和梳状翼缘让飞行几乎听不见声音。俯冲时，它会贴着雪面滑翔，再迅速扑向猎物。' },
+        { title: '整只吞下', text: '雪鸮通常把旅鼠、田鼠等小型猎物整只吞下。尖利的喙负责撕开较大的猎物，强健的消化液会分解血肉。' },
+        { title: '吐出食丸', text: '毛发、骨骼和牙齿无法消化，会被压成紧实的“食丸”从口中吐出。研究人员常通过食丸分析雪鸮吃了什么。' }
+      ];
+      const huntStage = $('#huntStage');
+      const huntScene = $('#huntScene');
+      const huntStepLabel = $('#huntStepLabel');
+      const huntCopy = $('#huntCopy');
+      const huntTitle = $('#huntTitle');
+      const huntText = $('#huntText');
+      const huntDots = $$('.hunt__dot');
+      const huntNext = $('#huntNext');
+      const huntReset = $('#huntReset');
+      let huntIndex = 0;
+      const setHuntStep = (index, silent = false) => {
+        const idx = ((index % HUNT_STEPS.length) + HUNT_STEPS.length) % HUNT_STEPS.length;
+        const changed = idx !== huntIndex;
+        huntIndex = idx;
+        huntStage.dataset.step = String(idx);
+        huntStepLabel.textContent = `STEP 0${idx + 1} / 05`;
+        huntTitle.textContent = HUNT_STEPS[idx].title;
+        huntText.textContent = HUNT_STEPS[idx].text;
+        if (huntNext) huntNext.querySelector('span').textContent = idx === HUNT_STEPS.length - 1 ? '再观察一次' : '下一步';
+        huntDots.forEach((dot) => {
+          const on = parseInt(dot.dataset.step, 10) === idx;
+          dot.classList.toggle('is-active', on);
+          dot.setAttribute('aria-current', on ? 'step' : 'false');
+        });
+        if (changed && !silent) {
+          huntCopy.classList.remove('is-pop');
+          void huntCopy.offsetWidth;
+          huntCopy.classList.add('is-pop');
+          if ((idx === 2 || idx === 3) && huntScene) {
+            const r = huntScene.getBoundingClientRect();
+            burst(huntScene, r.width * 0.24, r.height * 0.68, idx === 2 ? 20 : 12, 0.22);
+          }
+        }
+      };
+      if (huntNext) huntNext.addEventListener('click', () => setHuntStep(huntIndex + 1));
+      if (huntReset) huntReset.addEventListener('click', () => setHuntStep(0));
+      huntDots.forEach((dot) => dot.addEventListener('click', () => setHuntStep(parseInt(dot.dataset.step, 10))));
+      if (huntScene) {
+        huntScene.addEventListener('click', () => setHuntStep(huntIndex + 1));
+        huntScene.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setHuntStep(huntIndex + 1); }
+        });
+      }
+      setHuntStep(0, true);
+
+      /* ---------- 04 现状：折线图节点 ---------- */
+      const chart = $('#chart');
+      const popPoints = $$('.pop-point', chart);
+      const chartReadout = $('#chartReadout');
+      const readoutYear = $('#readoutYear');
+      const readoutIndex = $('#readoutIndex');
+      const readoutNote = $('#readoutNote');
+      const selectYear = (point, silent = false) => {
+        if (!point) return;
+        popPoints.forEach((p) => p.classList.toggle('is-active', p === point));
+        readoutYear.textContent = point.dataset.year;
+        readoutIndex.textContent = '指数 ' + point.dataset.value;
+        readoutNote.textContent = point.dataset.note;
+        if (!silent) {
+          chartReadout.classList.remove('is-pop');
+          void chartReadout.offsetWidth;
+          chartReadout.classList.add('is-pop');
+        }
+      };
+      popPoints.forEach((point) => {
+        point.addEventListener('click', () => selectYear(point));
+        point.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectYear(point); }
+        });
+      });
+      const activePoint = popPoints.find((p) => p.classList.contains('is-active')) || popPoints[popPoints.length - 1];
+      selectYear(activePoint, true);
+
+      /* ---------- 05 连锁：压力链 ---------- */
+      const chainNodes = $$('.chain-node');
+      const chainPlay = $('#chainPlay');
+      const chainResult = $('#chainResult');
+      let chainTimers = [];
+      let chainBusy = false;
+      const setChainNode = (node, on) => {
+        node.classList.toggle('is-active', on);
+        node.setAttribute('aria-pressed', on ? 'true' : 'false');
+      };
+      const chainComplete = () => chainNodes.every((n) => n.classList.contains('is-active'));
+      const updateChainResult = () => {
+        const done = chainComplete();
+        chainResult.classList.toggle('is-visible', done);
+        return done;
+      };
+      chainNodes.forEach((node) => {
+        node.addEventListener('click', () => {
+          if (chainBusy) return;
+          const on = !node.classList.contains('is-active');
+          setChainNode(node, on);
+          if (on) burst(node, node.clientWidth * 0.5, node.clientHeight * 0.28, 8, 0.8);
+          updateChainResult();
+        });
+      });
+      if (chainPlay) {
+        chainPlay.addEventListener('click', () => {
+          if (chainBusy) return;
+          chainBusy = true;
+          chainTimers.forEach(clearTimeout);
+          chainTimers = [];
+          chainNodes.forEach((n) => setChainNode(n, false));
+          chainResult.classList.remove('is-visible');
+          chainPlay.disabled = true;
+          const label = chainPlay.querySelector('span');
+          label.textContent = '连锁反应中…';
+          chainNodes.forEach((node, i) => {
+            chainTimers.push(setTimeout(() => {
+              setChainNode(node, true);
+              burst(node, node.clientWidth * 0.5, node.clientHeight * 0.28, 8, 0.8);
+              updateChainResult();
+              if (i === chainNodes.length - 1) {
+                chainBusy = false;
+                chainPlay.disabled = false;
+                label.textContent = '再推演一次';
+              }
+            }, 540 * (i + 1)));
+          });
+        });
+      }
+
+      /* ---------- 06 守护：清单与进度环 ---------- */
+      const actItems = $$('.act-item');
+      const actMeter = $('#actMeter');
+      const actRingBar = $('#actRingBar');
+      const actCount = $('#actCount');
+      const actStatus = $('#actStatus');
+      const actHint = $('#actHint');
+      const RING_C = 2 * Math.PI * 56;
+      if (actRingBar) {
+        actRingBar.style.strokeDasharray = RING_C.toFixed(2);
+        actRingBar.style.strokeDashoffset = RING_C.toFixed(2);
+      }
+      const updateActs = () => {
+        const count = actItems.filter((item) => item.classList.contains('is-done')).length;
+        if (actCount) actCount.textContent = count + '/5';
+        if (actRingBar) actRingBar.style.strokeDashoffset = (RING_C * (1 - count / 5)).toFixed(2);
+        const complete = count === 5;
+        if (actMeter) actMeter.classList.toggle('is-complete', complete);
+        if (actStatus) actStatus.textContent = complete ? '雪原守护者' : (count === 0 ? '点亮你的守护清单' : '继续点亮守护');
+        if (actHint) {
+          actHint.textContent = complete
+            ? '你已点亮全部 5 项守护。现在，把这份光传下去。'
+            : (count === 0
+              ? '点击左侧卡片，每完成一项，雪原就多一分光。'
+              : `已点亮 ${count} 项。还有 ${5 - count} 项，雪原会记得你的选择。`);
+        }
+      };
+      actItems.forEach((item) => {
+        item.addEventListener('click', () => {
+          const wasComplete = actItems.every((i) => i.classList.contains('is-done'));
+          const on = !item.classList.contains('is-done');
+          item.classList.toggle('is-done', on);
+          item.setAttribute('aria-pressed', on ? 'true' : 'false');
+          burst(item, item.clientWidth * 0.12, item.clientHeight * 0.5, on ? 8 : 4, 0.3);
+          updateActs();
+          const nowComplete = actItems.every((i) => i.classList.contains('is-done'));
+          if (on && !wasComplete && nowComplete && actMeter) {
+            burst(actMeter, actMeter.clientWidth / 2, 110, 20, 0.55);
+          }
+        });
+      });
+      updateActs();
+
+      /* ---------- 分享 / 复制 ---------- */
+      const shareBtn = $('#shareBtn');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', async () => {
+          const shareText = '雪鸮观察档案｜给它们留一片雪。从外貌、栖居到种群锐减，看见雪鸮，也看见正在变化的北极。';
+          const shareUrl = location.href;
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: '雪鸮观察档案', text: shareText, url: shareUrl });
+              showToast('感谢你让更多人看见雪鸮');
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          const ok = await copyText(shareText + '\n' + shareUrl);
+          showToast(ok ? '分享文案已复制，去发给朋友吧' : '复制失败，请手动分享本页');
+        });
+      }
+
+      /* ---------- Canvas：飘雪与星点 ---------- */
+      const snowCanvas = $('#snow');
+      let snowCtx = null;
+      try {
+        snowCtx = snowCanvas ? snowCanvas.getContext('2d', { alpha: true, desynchronized: true }) : null;
+      } catch (err) { snowCtx = null; }
+
+      const scene = {
+        w: window.innerWidth,
+        h: window.innerHeight,
+        mobile: window.innerWidth <= 720,
+        stars: [],
+        flakes: [],
+        last: -1e9
+      };
+
+      const makeGlowSprite = (size) => {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+        grad.addColorStop(0, 'rgba(255,255,255,.98)');
+        grad.addColorStop(.16, 'rgba(221,244,255,.76)');
+        grad.addColorStop(.42, 'rgba(169,221,242,.16)');
+        grad.addColorStop(1, 'rgba(169,221,242,0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, size, size);
+        return c;
+      };
+      const glowSprite = makeGlowSprite(48);
+
+      const seededRandom = (seed) => () => {
+        seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+
+      const buildSnow = () => {
+        const rand = seededRandom(20261227);
+        let starCount = scene.mobile ? 42 : 84;
+        let flakeCount = scene.mobile ? 26 : 58;
+        if (lowPower) {
+          starCount = Math.round(starCount * 0.68);
+          flakeCount = Math.round(flakeCount * 0.65);
+        }
+        scene.stars = Array.from({ length: starCount }, () => ({
+          x: rand(),
+          y: rand() * 0.72,
+          r: 0.6 + Math.pow(rand(), 2) * 1.7,
+          a: 0.16 + rand() * 0.42,
+          tw: 0.3 + rand() * 0.8,
+          ph: rand() * Math.PI * 2
+        }));
+        scene.flakes = Array.from({ length: flakeCount }, () => {
+          const depth = Math.random();
+          return {
+            x: Math.random() * scene.w,
+            y: Math.random() * scene.h,
+            r: 0.65 + Math.pow(Math.random(), 1.8) * 2.3 * (0.55 + depth * 0.6),
+            vy: 9 + depth * 30 + Math.random() * 9,
+            vx: (Math.random() - 0.5) * 6,
+            sway: 6 + depth * 18,
+            phase: Math.random() * Math.PI * 2,
+            swaySpeed: 0.22 + Math.random() * 0.5,
+            a: 0.2 + depth * 0.5,
+            depth
+          };
+        });
+      };
+
+      const drawSnow = (now, dt, update) => {
+        if (!snowCtx) return;
+        const t = now / 1000;
+        const w = scene.w;
+        const h = scene.h;
+        snowCtx.clearRect(0, 0, w, h);
+
+        snowCtx.save();
+        for (const s of scene.stars) {
+          const twinkle = 0.7 + 0.3 * Math.sin(t * s.tw + s.ph);
+          const size = s.r * 6;
+          snowCtx.globalAlpha = s.a * twinkle;
+          snowCtx.drawImage(glowSprite, s.x * w - size / 2, s.y * h - size / 2, size, size);
+        }
+        for (const f of scene.flakes) {
+          if (update) {
+            f.y += f.vy * dt;
+            f.x += f.vx * dt;
+            if (f.y > h + 12) { f.y = -12; f.x = Math.random() * w; }
+            if (f.x < -18) f.x = w + 18;
+            else if (f.x > w + 18) f.x = -18;
+          }
+          const sway = Math.sin(t * f.swaySpeed + f.phase) * f.sway;
+          const size = f.r * 6;
+          snowCtx.globalAlpha = f.a * (0.78 + 0.22 * Math.sin(t * 0.7 + f.phase));
+          snowCtx.drawImage(glowSprite, f.x + sway - size / 2, f.y - size / 2, size, size);
+        }
+        snowCtx.restore();
+      };
+
+      const resizeSnow = () => {
+        scene.w = window.innerWidth;
+        scene.h = window.innerHeight;
+        scene.mobile = scene.w <= 720;
+        if (!snowCtx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+        snowCanvas.width = Math.round(scene.w * dpr);
+        snowCanvas.height = Math.round(scene.h * dpr);
+        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildSnow();
+        drawSnow(performance.now(), 0, false);
+      };
+
+      let snowRaf = 0;
+      let snowLast = 0;
+      let snowRunning = false;
+      let resizeTimer = 0;
+      const snowInterval = (lowPower || scene.mobile) ? 1000 / 30 : 0;
+
+      const snowTick = (now) => {
+        snowRaf = requestAnimationFrame(snowTick);
+        const dt = Math.min(0.05, Math.max(0.001, (now - snowLast) / 1000));
+        snowLast = now;
+        if (now - scene.last < snowInterval) return;
+        scene.last = now;
+        drawSnow(now, dt, true);
+      };
+      const startSnow = () => {
+        if (snowRunning || reduceMotion || !snowCtx) return;
+        snowRunning = true;
+        snowLast = performance.now();
+        snowRaf = requestAnimationFrame(snowTick);
+      };
+      const stopSnow = () => {
+        snowRunning = false;
+        if (snowRaf) cancelAnimationFrame(snowRaf);
+        snowRaf = 0;
+      };
+
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          resizeSnow();
+          if (reduceMotion) drawSnow(performance.now(), 0, false);
+        }, 150);
+      }, { passive: true });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopSnow();
+        else startSnow();
+      });
+
+      motionQuery.addEventListener?.('change', (e) => {
+        reduceMotion = e.matches;
+        if (reduceMotion) {
+          stopSnow();
+          drawSnow(performance.now(), 0, false);
+        } else {
+          startSnow();
+        }
+      });
+
+      resizeSnow();
+      if (reduceMotion) drawSnow(performance.now(), 0, false);
+      else startSnow();
+    })();
+  </script>
+</body>
+</html>
